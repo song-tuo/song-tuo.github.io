@@ -6,16 +6,25 @@
     const element = eventElement(target);
     return !!element && (element.matches('input,textarea') || element.isContentEditable);
   };
-  // These delegated guards also cover new project content and lightbox labels.
-  // Leave form editing and the explicit Contact email-copy button usable.
+  const citationFor = node => eventElement(node)?.closest('[data-copyable-citation]');
+  // A keyboard copy can target the body even when the selection is inside the citation.
+  const citationSelected = () => {
+    const selection = window.getSelection();
+    return selection?.rangeCount === 1 && !selection.isCollapsed &&
+      !!citationFor(selection.getRangeAt(0).commonAncestorContainer);
+  };
   for (const type of ['selectstart','copy','cut','paste']) {
     document.addEventListener(type,event => {
-      if (!editableTarget(event.target)) event.preventDefault();
+      if (editableTarget(event.target)) return;
+      if (type === 'selectstart' && citationFor(event.target)) return;
+      if (type === 'copy' && citationSelected()) return;
+      event.preventDefault();
     },true);
   }
   document.addEventListener('keydown',event => {
     if (editableTarget(event.target) || event.altKey || event.shiftKey) return;
     if ((event.ctrlKey || event.metaKey) && ['a','c','x','v'].includes(event.key.toLowerCase())) {
+      if (event.key.toLowerCase() === 'c' && citationSelected()) return;
       event.preventDefault();
     }
   },true);
@@ -23,6 +32,7 @@
   // scrolling, pinch zoom, Tab navigation, or controls inside an editor.
   for (const type of ['contextmenu','dragstart']) {
     document.addEventListener(type,event => {
+      if (type === 'contextmenu' && citationFor(event.target)) return;
       if (!editableTarget(event.target)) event.preventDefault();
     },true);
   }

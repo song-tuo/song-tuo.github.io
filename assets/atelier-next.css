@@ -4,6 +4,7 @@
 html,body,body *,body *::before,body *::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
 /* Visitors can still compose a message and copy the explicit email fallback. */
 input,textarea,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[contenteditable=""] *,[contenteditable="true"] *,[contenteditable="plaintext-only"] *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+[data-copyable-citation],[data-copyable-citation] *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
 img,picture{-webkit-user-drag:none;-webkit-touch-callout:none}
 ::selection{background:#dce6ef;color:#18212a}
 .reading-project [data-section]{scroll-margin-top:90px}

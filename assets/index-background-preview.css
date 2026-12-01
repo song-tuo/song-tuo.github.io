@@ -1,0 +1,60 @@
+/* Local preview: a shared image feathered across, rather than at, the column edge. */
+.page.site-nav{
+  --index-ink:#18291d;
+  --index-secondary:#223226;
+  --index-blue:#294d38;
+  --atelier-carbon:var(--index-ink);
+  --atelier-secondary:var(--index-secondary);
+  background:transparent;
+}
+.index-photo-backdrop{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:43.5vw;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:1;
+}
+.index-photo-surface{
+  --photo-fade-start:min(400px,calc(40vw - 27px));
+  --photo-fade-end:43.5vw;
+  --photo-feather:calc(var(--photo-fade-end) - var(--photo-fade-start));
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  background-image:linear-gradient(rgba(255,255,255,.60),rgba(255,255,255,.60)),url("media/index-hardware-background.webp");
+  background-position:center,center top;
+  background-size:cover,cover;
+  background-repeat:no-repeat;
+  --photo-mask:linear-gradient(to right,
+    #000 var(--photo-fade-start),
+    rgba(0,0,0,.85) calc(var(--photo-fade-start) + var(--photo-feather) * .18),
+    rgba(0,0,0,.28) calc(var(--photo-fade-start) + var(--photo-feather) * .46),
+    rgba(0,0,0,.045) calc(var(--photo-fade-start) + var(--photo-feather) * .72),
+    rgba(0,0,0,.005) calc(var(--photo-fade-start) + var(--photo-feather) * .9),
+    transparent var(--photo-fade-end));
+  -webkit-mask-image:var(--photo-mask);
+  mask-image:var(--photo-mask);
+}
+.site-nav bodycopy,.site-nav a,.site-nav .project-link,.site-nav .project-link.active{color:var(--index-ink)}
+.site-nav a:hover,.site-nav .project-link:hover,.site-nav .project-link:focus-visible{color:#0e1b12}
+.site-nav bodycopy>h1:first-child a{color:var(--index-ink)}
+.site-nav bodycopy>h1:first-child+hr{background:rgba(24,41,29,.24)}
+.site-nav bodycopy>h1:first-child+hr+span{color:var(--index-secondary)}
+.site-nav .tuotuo-pocket-trigger{color:var(--index-secondary)}
+@media(max-width:800px){
+  .index-photo-backdrop{
+    top:66px;
+    width:100%;
+    background:#fff;
+    z-index:24;
+    visibility:hidden;
+    opacity:0;
+    transform:translateY(-6px);
+    transition:opacity 220ms var(--ui-ease),transform 260ms var(--ui-ease),visibility 0s 260ms;
+  }
+  .index-photo-surface{--photo-fade-start:calc(100vw - 72px);--photo-fade-end:100vw}
+  body:has(.site-nav.menu-open) .index-photo-backdrop{visibility:visible;opacity:1;transform:translateY(0);transition-delay:0s}
+}
+@media(prefers-reduced-motion:reduce){.index-photo-backdrop{transition:none;transform:none}}
