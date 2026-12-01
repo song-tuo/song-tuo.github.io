@@ -121,7 +121,7 @@ main .project-page media-item:is([data-film],:has(>iframe)){
   .site-nav bodycopy>h1:first-child,.site-nav bodycopy>h1:first-child+hr{display:none}
   .site-nav bodycopy>h1:first-child+hr+span{display:block;margin:3px 0 26px}
   .site-nav bodycopy>.big-title{font-size:21px!important;margin-top:25px}
-  .site-nav .project-link{font-size:17px!important;line-height:1.42!important}
+  .site-nav .project-link{width:100%;font-size:17px!important;line-height:1.42!important}
   .site-nav bodycopy>ul>li{padding:3px 0}
   main .project-page:not(.about-page):not(.contact-page):not(.not-found) .page-content{
     padding:20px!important;

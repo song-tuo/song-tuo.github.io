@@ -1,7 +1,7 @@
 /* Local type study: the reading text keeps Atelier Next's existing face. */
 @font-face{
   font-family:"Archivo Study";
-  src:url("fonts/Archivo-Variable.ttf") format("truetype");
+  src:url("fonts/Archivo-Variable.woff2") format("woff2");
   font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap;
 }
 .vt-target,.vt-target :is(a,span,s,b,strong){

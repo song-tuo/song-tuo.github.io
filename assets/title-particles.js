@@ -32,7 +32,7 @@
   function headingFontFace(key) {
     const [family,style]=key.includes('|')?key.split('|'):['Bodoni Moda',key];
     if (!embeddedFonts.has(key)) {
-      const filename = family === 'Archivo Study' ? 'Archivo-Variable.ttf' : style === 'italic' ? 'BodoniModa-Italic-Variable.ttf' : 'BodoniModa-Variable.ttf';
+      const filename = family === 'Archivo Study' ? 'Archivo-Variable.woff2' : style === 'italic' ? 'BodoniModa-Italic-Variable.woff2' : 'BodoniModa-Variable.woff2';
       const pending = (async () => {
         if (!scriptURL) throw new Error('missing title script URL');
         const response = await fetch(new URL(`fonts/${filename}`, scriptURL));
@@ -42,7 +42,7 @@
         for (let i = 0; i < bytes.length; i += 16384) {
           binary += String.fromCharCode(...bytes.subarray(i, i + 16384));
         }
-        return `@font-face{font-family:"${family}";font-style:${style};font-weight:100 900;font-stretch:62% 125%;src:url("data:font/ttf;base64,${btoa(binary)}") format("truetype");}`;
+        return `@font-face{font-family:"${family}";font-style:${style};font-weight:100 900;font-stretch:62% 125%;src:url("data:font/woff2;base64,${btoa(binary)}") format("woff2");}`;
       })();
       embeddedFonts.set(key, pending);
     }

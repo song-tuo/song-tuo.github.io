@@ -361,12 +361,80 @@
     const zoomables = [...document.querySelectorAll('media-item[data-zoom]')];
     if (zoomables.length) {
       const dialog = document.createElement('dialog'); dialog.className = 'lightbox'; dialog.setAttribute('aria-label','Image viewer');
-      dialog.innerHTML = '<button type="button" class="close" aria-label="Close image viewer">×</button><button type="button" class="previous" aria-label="Previous image">‹</button><img alt=""><button type="button" class="next" aria-label="Next image">›</button><span class="counter" aria-live="polite"></span><div class="lightbox-feedback" hidden><span role="status"></span><button type="button" class="retry" hidden>Retry image</button></div>';
+      dialog.innerHTML = '<button type="button" class="close" aria-label="Close image viewer">×</button><button type="button" class="detail-toggle" aria-label="View at twice the fitted size" aria-pressed="false">2×</button><div class="lightbox-stage" role="group" aria-label="Image detail" tabindex="-1"><img alt=""></div><div class="lightbox-paging"><button type="button" class="previous" aria-label="Previous image">‹</button><span class="counter" aria-live="polite"></span><button type="button" class="next" aria-label="Next image">›</button></div><div class="lightbox-feedback" hidden><span role="status"></span><button type="button" class="retry" hidden>Retry image</button></div>';
       document.body.append(dialog);
       const image = dialog.querySelector('img');
       const feedback = dialog.querySelector('.lightbox-feedback'), message = feedback.querySelector('[role="status"]'), retry = feedback.querySelector('.retry');
       let active = 0, group = zoomables, returnFocus, revision = 0, closing = false, imageAnimation, dialogAnimation;
       let loadController = null, loadingTimer = 0, failedTarget = null;
+      const stage = dialog.querySelector('.lightbox-stage');
+      const zoomButton = dialog.querySelector('.detail-toggle');
+      let zoomed = false, panX = 0, panY = 0, maxX = 0, maxY = 0;
+      let gesture = null, lastTap = null, blankStagePress = false;
+      const panTo = (x, y) => {
+        panX = Math.max(-maxX, Math.min(maxX, x));
+        panY = Math.max(-maxY, Math.min(maxY, y));
+        image.style.transform = zoomed ? `translate(${panX}px, ${panY}px) scale(2)` : '';
+      };
+      const measurePan = () => {
+        // The image is centered at its fitted size. Only pan where 2× exceeds the stage.
+        maxX = Math.max(0, (2 * image.offsetWidth - stage.clientWidth) / 2);
+        maxY = Math.max(0, (2 * image.offsetHeight - stage.clientHeight) / 2);
+      };
+      const setZoom = (on, x = 0, y = 0) => {
+        zoomed = Boolean(on && !image.hidden && image.naturalWidth);
+        if (gesture && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
+        gesture = null; lastTap = null;
+        stage.classList.toggle('is-zoomed', zoomed);
+        stage.classList.remove('is-dragging');
+        stage.tabIndex = zoomed ? 0 : -1;
+        zoomButton.setAttribute('aria-pressed', String(zoomed));
+        if (zoomed) measurePan();
+        panTo(x, y);
+      };
+      scope.listen(zoomButton,'click',event => {
+        setZoom(!zoomed);
+        if (zoomed && event.detail === 0) stage.focus({preventScroll:true});
+      });
+      scope.listen(image,'load',() => {
+        if (zoomed) { measurePan(); panTo(panX, panY); }
+      });
+      scope.listen(window,'resize',() => { if (dialog.open) setZoom(false); });
+      scope.listen(stage,'pointerdown',event => {
+        if (!event.isPrimary) { lastTap = null; if (gesture) gesture.moved = true; return; }
+        blankStagePress = !zoomed && event.target === stage && event.button === 0;
+        if (event.button !== 0 || (event.target !== image && !zoomed)) return;
+        gesture = {id:event.pointerId, x:event.clientX, y:event.clientY, baseX:panX, baseY:panY, moved:false};
+        if (zoomed) stage.setPointerCapture(event.pointerId);
+      });
+      scope.listen(stage,'pointermove',event => {
+        if (!gesture || event.pointerId !== gesture.id) return;
+        const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+        if (Math.hypot(dx, dy) > 5) gesture.moved = true;
+        if (zoomed && gesture.moved) {
+          stage.classList.add('is-dragging');
+          panTo(gesture.baseX + dx, gesture.baseY + dy);
+        }
+      });
+      scope.listen(stage,'pointerup',event => {
+        if (!gesture || gesture.id !== event.pointerId) return;
+        const tap = !gesture.moved && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 6;
+        gesture = null; stage.classList.remove('is-dragging');
+        if (!tap) { lastTap = null; return; }
+        const {clientX:x, clientY:y, timeStamp:t} = event;
+        if (lastTap && t - lastTap.t < 380 && Math.hypot(x - lastTap.x, y - lastTap.y) < 28) {
+          const bounds = stage.getBoundingClientRect();
+          setZoom(!zoomed, bounds.left + bounds.width / 2 - x, bounds.top + bounds.height / 2 - y);
+        } else { lastTap = {x,y,t}; }
+      });
+      scope.listen(stage,'pointercancel',() => {
+        gesture = null; lastTap = null; blankStagePress = false; stage.classList.remove('is-dragging');
+      });
+      scope.listen(stage,'keydown',event => {
+        if (!zoomed) return;
+        const move = {ArrowLeft:[48,0], ArrowRight:[-48,0], ArrowUp:[0,48], ArrowDown:[0,-48]}[event.key];
+        if (move) { event.preventDefault(); event.stopPropagation(); panTo(panX + move[0], panY + move[1]); }
+      });
       const cancelLoad = () => {
         clearTimeout(loadingTimer);loadController?.abort();loadController = null;
         dialog.removeAttribute('aria-busy');
@@ -387,6 +455,7 @@
       });
       const view = async (index,opening = false,direction = 1) => {
         if (!scope.active || closing) return;
+        setZoom(false);
         cancelLoad();loadController = new AbortController();
         const signal = loadController.signal;
         active = (index+group.length)%group.length;
@@ -402,6 +471,7 @@
           if(!image.hidden) image.src = preview;
           else image.removeAttribute('src');
           image.alt = original.alt;
+          zoomButton.disabled = image.hidden;
           dialog.querySelector('.counter').textContent = `${target+1} / ${group.length}`;
         }
         dialog.setAttribute('aria-busy','true');
@@ -426,7 +496,7 @@
         retry.removeAttribute('aria-disabled');
         if(source) {
           // Swap a decoded image in one frame; never fade the current image to white.
-          imageAnimation?.cancel();image.hidden = false;image.src = source;image.alt = original.alt;
+          imageAnimation?.cancel();image.hidden = false;image.src = source;image.alt = original.alt;zoomButton.disabled = false;
           dialog.querySelector('.counter').textContent = `${target+1} / ${group.length}`;
         }
         if(!source || previewOnly) {
@@ -469,12 +539,16 @@
       scope.listen(dialog.querySelector('.close'),'click',close);
       scope.listen(retry,'click',() => {if(failedTarget !== null && retry.getAttribute('aria-disabled') !== 'true') view(failedTarget);});
       scope.listen(dialog.querySelector('.previous'),'click',() => view(active-1,false,-1)); scope.listen(dialog.querySelector('.next'),'click',() => view(active+1,false,1));
-      scope.listen(dialog,'click',event => { if (event.target === dialog) close(); });
+      scope.listen(dialog,'click',event => {
+        if (event.target === dialog) close();
+        else if (event.target === stage && blankStagePress && !zoomed) close();
+        blankStagePress = false;
+      });
       scope.listen(dialog,'cancel',event => { event.preventDefault(); close(); });
       scope.listen(dialog,'keydown',event => { if (group.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); const direction = event.key === 'ArrowLeft' ? -1 : 1; view(active+direction,false,direction); } });
       scope.listen(dialog,'close',() => {
         if (!scope.active) return;
-        revision++; cancelLoad(); lockScroll();
+        revision++; setZoom(false); cancelLoad(); lockScroll();
         const usable = element => element?.isConnected && !element.closest('[inert],[hidden]') && element.getClientRects().length;
         let target = returnFocus;
         if (!usable(target)) target = returnFocus?.closest('gallery-slideshow')?.querySelector('.slide-toggle');
