@@ -14,7 +14,7 @@ window.SongDongPage.register('home-motion', async scope => {
   if (!panels.length) return;
   panels.forEach(p => p.renderer.initialize?.(p.element));
   let elapsed = 0, last = performance.now(), request = 0, paused = false;
-  let onScreen = true, pageActive = true;
+  let onScreen = true, pageActive = true, reading = false;
   let pocketOpen = document.body.classList.contains('tuotuo-pocket-open');
   const index=document.querySelector('.site-nav');
   let indexOpen=!!index?.classList.contains('menu-open');
@@ -134,13 +134,18 @@ window.SongDongPage.register('home-motion', async scope => {
   function schedule() {
     cancelAnimationFrame(request); request = 0; last = performance.now();
     if (running()) request = requestAnimationFrame(frame);
+    surface.classList.toggle('is-reading', reading || preference.matches);
     if (button) {
       button.hidden = preference.matches;
-      button.textContent = paused ? 'Play motion' : 'Pause motion';
-      button.setAttribute('aria-pressed', String(paused));
+      button.textContent = reading ? 'Play animation' : 'Read introduction';
     }
   }
-  if (button) scope.listen(button,'click', () => {paused = !paused; schedule();});
+  if (button) scope.listen(button,'click', () => {
+    reading = !reading;
+    paused = reading;
+    clearPointer();
+    schedule();
+  });
   scope.listen(document,'songdong:pocketchange',event => {pocketOpen=event.detail.open;clearPointer();schedule();});
   if(index) scope.observe(new MutationObserver(()=>{
     const open=index.classList.contains('menu-open');
@@ -190,8 +195,8 @@ window.SongDongPage.register('home-motion', async scope => {
 
   // Deterministic seeking for local visual QA; no URL controls or production UI.
   const motion = window.SongDongMotion = {
-    seek(seconds) {elapsed = Math.max(0, seconds * 1000); paused = true; clearPointer(); draw(true); schedule();},
-    play() {paused = false; schedule();},
+    seek(seconds) {reading = false; elapsed = Math.max(0, seconds * 1000); paused = true; clearPointer(); draw(true); schedule();},
+    play() {reading = false; paused = false; schedule();},
     pause() {paused = true; schedule();},
     get seconds() {return elapsed / 1000;},
     get debug() {return {paused, running: running(), onScreen, textPointer: {...textPointer},

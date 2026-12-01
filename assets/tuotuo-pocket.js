@@ -265,6 +265,9 @@
   document.addEventListener('pointerdown', event => {
     if(open && !panel.contains(event.target) && !trigger.contains(event.target)) close(false,true);
   }, true);
+  document.addEventListener('focusin', event => {
+    if (open && !panel.contains(event.target) && !trigger.contains(event.target)) close(false);
+  });
   document.addEventListener('navigationstart', () => close(false));
   document.addEventListener('songdong:lightboxchange', () => close(false));
   nav.addEventListener('click', event => {if(event.target.closest('a[href]'))close(false);});

@@ -27,7 +27,8 @@
         const word=document.createElement('span');word.className='vt-word';
         for(const char of Array.from(token)){
           const cell=document.createElement('span'),glyph=document.createElement('span');
-          cell.className='vt-cell';glyph.className='vt-glyph';glyph.textContent=char;
+          cell.className='vt-cell';cell.dataset.letter=char;
+          glyph.className='vt-glyph';glyph.textContent=char;
           cell.append(glyph);word.append(cell);
         }
         fragment.append(word);
@@ -78,12 +79,10 @@
       }else if(force)pending.push(t);
       return t;
     });
-    // Batch each write/read phase across all new or resized targets. Persistent
-    // index labels keep their measured native width when only main is replaced.
-    for(const t of pending){resetTarget(t);for(const c of t.chars)c.cell.style.width='';}
-    for(const t of pending)for(const c of t.chars)c.base=c.glyph.getBoundingClientRect().width;
+    // The typeset base character owns the cell width, including during font swaps.
+    for(const t of pending)resetTarget(t);
+    for(const t of pending)for(const c of t.chars)c.base=c.cell.getBoundingClientRect().width;
     for(const t of pending)for(const c of t.chars){
-      c.cell.style.width=`${c.base}px`;
       paint(c,`${t.profile.width}%`,String(t.profile.weight));
     }
     for(const t of pending)for(const c of t.chars)c.growth=Math.max(0,c.glyph.getBoundingClientRect().width-c.base);
@@ -115,7 +114,10 @@
       document.querySelectorAll('.site-nav .project-link .nav-title').forEach(el=>enhance(el,'index'));
     }
     document.querySelectorAll('main [data-project-title]').forEach(el=>enhance(el,'title'));
-    measure(metricsDirty);
+    // On first paint WebKit can resolve the variable font after its load promise.
+    // Measure on the next layout, once both the new glyphs and page styles exist.
+    if(initial){metricsDirty=true;schedulePositions();}
+    else measure(metricsDirty);
   }
   function schedulePositions(){
     if(measureFrame)return;

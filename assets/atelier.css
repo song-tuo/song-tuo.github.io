@@ -65,7 +65,7 @@
   font-size:inherit!important;line-height:inherit!important;
 }
 
-/* Restore the original Cargo proportions and authored spacing. */
+/* Project images follow the column; running text has a separate reading measure. */
 main .project-page:not(.about-page):not(.contact-page):not(.not-found) .page-content{
   padding:1.5rem!important;
 }
@@ -91,8 +91,8 @@ main .project-page .copy{
   letter-spacing:0;
   color:#555;
 }
-main .project-page .copy:not(:has(media-item,gallery-grid,gallery-justify,gallery-slideshow)){
-  display:block;max-width:none;
+main .project-page .copy:not(:has(media-item,gallery-grid,gallery-justify,gallery-slideshow,img,video,iframe,figure,svg,canvas,column-set,table)){
+  display:block;max-width:72ch;
 }
 main .project-page .copy :is(b,strong){color:inherit}
 main .project-page:not(.about-page):not(.contact-page) bodycopy :is(media-item,gallery-grid,gallery-justify,gallery-slideshow){

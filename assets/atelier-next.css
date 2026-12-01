@@ -28,7 +28,11 @@ media-item[data-film]{width:100%!important;display:block;margin:0!important}
 .film-external:hover{color:#121a20}
 .film-feedback{display:flex;align-items:center;gap:12px;padding:8px 0 12px;color:#555;font:13px/1.45 var(--portfolio-font)!important}
 .film-feedback[hidden],.film-feedback [hidden]{display:none!important}
-.film-feedback button{flex:none;min-height:44px;margin-left:auto;padding:8px 10px;background:#fff;border:1px solid #bbb;color:#333;font:inherit;cursor:pointer}
+.film-actions{display:flex;align-items:center;column-gap:16px;flex-wrap:wrap}
+.film-actions .film-external{margin-inline-start:auto}
+.film-actions button{padding:0;min-height:44px;border:0;background:transparent;color:var(--next-muted);font:400 12px/1.4 var(--portfolio-font);cursor:pointer}
+.film-actions button[hidden]{display:none!important}
+.film-actions button:is(:hover,:focus-visible){color:var(--next-ink);text-decoration:underline;text-underline-offset:.2em}
 .film-feedback[data-loading="true"]::before{content:"";flex:none;width:10px;height:10px;border:1px solid #bbb;border-top-color:#333;border-radius:50%;animation:film-wait 800ms linear infinite}
 @keyframes film-wait{to{transform:rotate(360deg)}}
 .reader-contents[open] ol,.film-feedback:not([hidden]){animation:feedback-in 160ms ease-out}

@@ -401,7 +401,11 @@
       });
       scope.listen(window,'resize',() => { if (dialog.open) setZoom(false); });
       scope.listen(stage,'pointerdown',event => {
-        if (!event.isPrimary) { lastTap = null; if (gesture) gesture.moved = true; return; }
+        if (!event.isPrimary) {
+          lastTap = null; gesture = null; blankStagePress = false;
+          stage.classList.remove('is-dragging');
+          return;
+        }
         blankStagePress = !zoomed && event.target === stage && event.button === 0;
         if (event.button !== 0 || (event.target !== image && !zoomed)) return;
         gesture = {id:event.pointerId, x:event.clientX, y:event.clientY, baseX:panX, baseY:panY, moved:false};
@@ -418,9 +422,18 @@
       });
       scope.listen(stage,'pointerup',event => {
         if (!gesture || gesture.id !== event.pointerId) return;
-        const tap = !gesture.moved && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 6;
+        const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+        const tap = !gesture.moved && Math.hypot(dx,dy) < 6;
         gesture = null; stage.classList.remove('is-dragging');
-        if (!tap) { lastTap = null; return; }
+        if (!tap) {
+          lastTap = null;
+          if (!zoomed && event.pointerType === 'touch' && group.length > 1 &&
+              Math.abs(dx) >= 48 && Math.abs(dx) >= 1.5 * Math.abs(dy)) {
+            const direction = dx < 0 ? 1 : -1;
+            view(active + direction,false,direction);
+          }
+          return;
+        }
         const {clientX:x, clientY:y, timeStamp:t} = event;
         if (lastTap && t - lastTap.t < 380 && Math.hypot(x - lastTap.x, y - lastTap.y) < 28) {
           const bounds = stage.getBoundingClientRect();

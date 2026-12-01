@@ -20,8 +20,10 @@
 .vt-target :is(.vt-word,.vt-cell,.vt-glyph){text-indent:0!important}
 .vt-target .vt-word{display:inline-block;white-space:nowrap;font-size:inherit!important;line-height:inherit!important}
 .vt-target .vt-cell{display:inline-block;position:relative;font-size:inherit!important;line-height:inherit!important;vertical-align:baseline}
+/* Keep each advance native even while the visible glyph changes its axes. */
+.vt-target .vt-cell::before{content:attr(data-letter);visibility:hidden}
 .vt-target .vt-glyph{
-  display:inline-block;font-size:inherit!important;line-height:inherit!important;
+  position:absolute;inset:0 auto auto 0;display:inline-block;font-size:inherit!important;line-height:inherit!important;
   font-weight:var(--vt-weight,var(--vt-base-weight,460))!important;
   font-stretch:var(--vt-width,100%)!important;
   transform-origin:left center;

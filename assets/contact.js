@@ -1,4 +1,4 @@
-/* Compose locally. Nothing is sent until the visitor sends in their email app. */
+/* Compose locally; the visitor chooses a mail app or copies the draft. */
 (() => {
   'use strict';
   const form = document.querySelector('[data-contact-form]');
@@ -7,53 +7,116 @@
   const from = form.querySelector('[name="from"]');
   const message = form.querySelector('[name="message"]');
   const status = document.querySelector('[data-contact-status]');
-  const copy = document.querySelector('[data-copy-email]');
-  const fallback = document.querySelector('[data-copy-fallback]');
-  const address = document.querySelector('[data-copy-address]');
+  const copyAddress = document.querySelector('[data-copy-email]');
+  const copyDraft = document.querySelector('[data-copy-draft]');
+  const manualAddress = document.querySelector('[data-copy-fallback]');
+  const manualDraft = document.querySelector('[data-draft-fallback]');
+  const subject = 'Message from your portfolio';
+  const body = () => message.value.trim().replace(/\r?\n/g,'\r\n') + '\r\n\r\nReply to: ' + from.value.trim();
+  const draftText = () => 'To: ' + recipient + '\r\nSubject: ' + subject + '\r\n\r\n' + body();
   const updateDraft = () => {
-    const subject = 'Message from your portfolio';
-    const body = `${message.value.trim()}\r\n\r\nReply to: ${from.value.trim()}`;
-    form.action = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    form.action = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body());
     message.setCustomValidity(message.value && !message.value.trim() ? 'Please write a message.' : '');
   };
-  form.addEventListener('input', () => {updateDraft();status.textContent = '';});
+
+  // A single tab-local draft belongs to its originating history entry.
+  // Save as the user types, including the last keystroke before a reload.
+  const storageKey = 'songdong:contact-draft';
+  let entry = history.state?.contactEntry;
+  let discarded = false;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (entry && saved?.entry === entry) {
+      from.value = saved.from;
+      message.value = saved.message;
+    }
+  } catch (_) {}
+  function save() {
+    try {
+      if (discarded || (!from.value && !message.value)) {
+        if (entry && JSON.parse(sessionStorage.getItem(storageKey))?.entry === entry) sessionStorage.removeItem(storageKey);
+        return;
+      }
+      if (!entry) {
+        entry = crypto.randomUUID();
+        history.replaceState({...history.state, contactEntry:entry}, '');
+      }
+      sessionStorage.setItem(storageKey, JSON.stringify({entry, from:from.value, message:message.value}));
+    } catch (_) {} // A browser that disables session storage can still compose.
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && discarded) {form.reset(); copyDraft.hidden=true; manualDraft.hidden=true; manualAddress.hidden=true; status.textContent='';}
+    discarded = false;
+    updateDraft();
+  });
+  const backLinks = document.querySelectorAll('[data-contact-back]');
+  for (const link of backLinks) link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    discarded = true;
+    save();
+    form.reset();
+    clearFeedback();
+    updateDraft();
+  });
+
+  let revision = 0;
+  const clearFeedback = () => {
+    ++revision;
+    copyDraft.hidden = true; manualDraft.hidden = true; manualAddress.hidden = true;
+    status.textContent = '';
+  };
+  form.addEventListener('input', () => {discarded=false; updateDraft(); save(); clearFeedback();});
   form.addEventListener('submit', event => {
     event.preventDefault();
     updateDraft();
     if (!form.reportValidity()) return;
-    status.textContent = 'Continue in your email app to send. If it did not open, copy the address above.';
+    clearFeedback();
+    copyDraft.hidden = false;
+    status.textContent = 'Continue in your email app, or copy the draft for webmail.';
     window.location.href = form.action;
   });
-  copy.hidden = false;
-  copy.addEventListener('click', async () => {
-    if (copy.disabled) return;
-    copy.disabled = true;
-    copy.setAttribute('aria-busy','true');
-    copy.textContent = 'Copying…';
-    status.textContent = 'Copying email address…';
+
+  const resetTimers = new WeakMap();
+  async function copy(button, text, fallback, label) {
+    if (button.getAttribute('aria-busy') === 'true') return;
+    clearTimeout(resetTimers.get(button));
+    const version = ++revision;
+    const original = button === copyDraft ? 'Copy draft' : 'Copy';
+    let copied = false;
+    manualAddress.hidden = true; manualDraft.hidden = true;
+    button.setAttribute('aria-disabled','true');
+    button.setAttribute('aria-busy','true');
+    button.textContent = 'Copying…';
+    status.textContent = 'Copying ' + label + '…';
     try {
-      await navigator.clipboard.writeText(recipient);
-      fallback.hidden = true;
-      status.textContent = 'Email address copied.';
+      await navigator.clipboard.writeText(text);
+      if (revision === version) {
+        copied = true;
+        status.textContent = label[0].toUpperCase() + label.slice(1) + ' copied.';
+      }
     } catch (_) {
+      if (revision !== version) return;
       fallback.hidden = false;
-      address.value = recipient;
-      address.focus();
-      address.select();
-      status.textContent = 'Automatic copy was unavailable. The address is selected for manual copying.';
+      const field = fallback.querySelector('input,textarea');
+      field.value = text; field.focus(); field.select();
+      status.textContent = 'Automatic copy was unavailable. The ' + label + ' is selected for manual copying.';
     } finally {
-      copy.disabled = false;
-      copy.removeAttribute('aria-busy');
-      copy.textContent = 'Copy';
+      button.removeAttribute('aria-disabled');
+      button.removeAttribute('aria-busy');
+      button.textContent = copied ? 'Copied' : original;
+      if (copied) resetTimers.set(button, setTimeout(() => {button.textContent = original;}, 1800));
     }
-  });
+  }
+  copyAddress.hidden = false;
+  copyAddress.addEventListener('click', () => copy(copyAddress,recipient,manualAddress,'email address'));
+  copyDraft.addEventListener('click', () => copy(copyDraft,draftText(),manualDraft,'email draft'));
   try {
     const previous = new URL(document.referrer);
     if (previous.origin === location.origin && previous.pathname !== location.pathname &&
-      !/\/contact\/(?:index\.html)?$/.test(previous.pathname)) {
-      document.querySelectorAll('[data-contact-back]').forEach(link => {link.href = previous.href;});
+        !/\/contact\/(?:index\.html)?$/.test(previous.pathname)) {
+      backLinks.forEach(link => {link.href = previous.href;});
     }
-  } catch (_) { /* Direct visits keep the ordinary link back to the portfolio. */ }
+  } catch (_) {}
   updateDraft();
   form.hidden = false;
 })();

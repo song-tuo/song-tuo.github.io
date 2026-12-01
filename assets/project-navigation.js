@@ -16,6 +16,45 @@
   let intentTimer=0,intentLink=null;
   const documentKey=url=>`${url.origin}${path(url.href)}${url.search}`;
   let revision=0, controller=null, displayedURL=location.href, scrollFrame=0, committing=false, pendingNavigation=null;
+  let notice=null, noticeTimer=0, waitingInMenu=false, busyTarget=null;
+  function setBusy(target) {
+    busyTarget?.removeAttribute('aria-busy');
+    busyTarget=target;
+    target?.setAttribute('aria-busy','true');
+  }
+  function clearNotice() {
+    clearTimeout(noticeTimer);
+    notice?.remove();
+    notice=null;
+  }
+  function showNotice(link,url,retry=false) {
+    clearNotice();
+    if(!link?.isConnected) return;
+    const box=document.createElement('div'), message=document.createElement('span');
+    box.className='route-feedback';
+    message.setAttribute('role','status');
+    box.append(message);
+    if(retry) {
+      const again=document.createElement('button'), direct=document.createElement('a');
+      again.type='button';again.textContent='Try again';
+      again.addEventListener('click',event=>{
+        // This button is about to leave the DOM; keep keyboard focus anchored.
+        if(document.activeElement===again) link.focus({preventScroll:true});
+        navigate(url,{link,keyboard:event.detail===0});
+      });
+      direct.href=url.href;direct.textContent='Open page directly';
+      box.append(again,direct);
+    }
+    (link.closest('.project-neighbors') || link).after(box);
+    notice=box;
+    // Mount the live region first so assistive technology can hear the change.
+    requestAnimationFrame(()=>{
+      if(!box.isConnected) return;
+      message.textContent=retry?(navigator.onLine===false
+        ? 'You’re offline. Reconnect to open this project.'
+        : 'This project couldn’t load.'):'Opening project…';
+    });
+  }
   function cancelNavigation(reason) {
     if(!pendingNavigation) return;
     const url=pendingNavigation;pendingNavigation=null;
@@ -65,8 +104,31 @@
     const state=history.state && typeof history.state==='object' ? history.state : {};
     history.replaceState({...state,__songdongProject:{url:displayedURL,scrollY}},'',displayedURL);
   }
-  rememberScroll();
   history.scrollRestoration='manual';
+  const entryURL=new URL(displayedURL);
+  const entryPosition=savedScroll(entryURL,history.state);
+  if(entryPosition===null) {
+    rememberScroll();
+  } else {
+    // On reload or a full history traversal, this document inherits an entry
+    // from the previous visit. Restore it before a zero scroll can replace it.
+    scrollToLocation(entryURL,entryPosition);
+    const start=new AbortController();
+    for(const type of ['wheel','touchstart','pointerdown','keydown']) {
+      window.addEventListener(type,()=>start.abort(),{capture:true,passive:true,signal:start.signal});
+    }
+    window.addEventListener('pageshow',event=>{
+      // Defer past the browser's own fragment restoration. An early user
+      // gesture or a newer in-page navigation owns the position instead.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!event.persisted && !start.signal.aborted && !revision && location.href===entryURL.href) {
+          scrollToLocation(entryURL,entryPosition);
+          rememberScroll();
+        }
+        start.abort();
+      }));
+    },{once:true});
+  }
   addEventListener('scroll',()=>{
     if(scrollFrame) return;
     scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;rememberScroll();});
@@ -75,9 +137,9 @@
     // Fragment history belongs to the current document: keep its media and
     // reading controls mounted instead of fetching/replacing the project.
     const version=++revision;controller?.abort();controller=null;
-    cancelNavigation('within-page');
+    waitingInMenu=false;clearNotice();cancelNavigation('within-page');
     window.SongDongTitleParticles?.cancel();
-    nav.removeAttribute('aria-busy');
+    setBusy(null);
     window.SongDongNavigationUI?.closeMenu();
     window.SongDongNavigationUI?.sync(url.href);
     if(!pop) rememberScroll();
@@ -102,10 +164,12 @@
     // scroll events so they cannot overwrite the saved destination position.
     if(pop) requestAnimationFrame(restore);else restore();
   }
+  class NativePageRequired extends Error {}
   async function fetchDocument(url,signal) {
     const requestURL=new URL(url.href);requestURL.hash='';
     const response=await fetch(requestURL.href,{signal,credentials:'same-origin',headers:{Accept:'text/html'}});
-    if(!response.ok || !response.headers.get('content-type')?.includes('text/html') || !projectURL(new URL(response.url)) || path(response.url)!==path(url.href)) throw new Error('Project response unavailable');
+    if(response.status===408 || response.status===429 || response.status>=500) throw new Error('Temporary project load failure');
+    if(!response.ok || !response.headers.get('content-type')?.includes('text/html') || !projectURL(new URL(response.url)) || path(response.url)!==path(url.href)) throw new NativePageRequired('Project response unavailable');
     const html=await response.text();
     if(signal.aborted) throw new DOMException('Aborted','AbortError');
     const record={html,base:response.url},key=documentKey(url);
@@ -161,18 +225,29 @@
   }
   async function navigate(url,{link=null,keyboard=false,pop=false,restoreY=null}={}) {
     const version=++revision;
+    clearNotice();
     controller?.abort();cancelNavigation('superseded');controller=new AbortController();
     const signal=controller.signal;
     const particles=window.SongDongTitleParticles;
     particles?.navigationScroll();
-    const animated=link ? particles?.start(link,keyboard) : (particles?.cancel(),false);
+    const inIndex=!!link && nav.contains(link);
+    waitingInMenu=inIndex && nav.classList.contains('menu-open');
+    for(const old of nav.querySelectorAll('.project-link.is-opening')) {
+      if(old!==link) old.classList.remove('is-opening');
+    }
+    if(inIndex) link.classList.add('is-opening');
+    const animated=inIndex ? particles?.start(link,keyboard) : (particles?.cancel(),false);
     pendingNavigation=url.href;event('navigationstart',url.href);
     if(!pop) rememberScroll();
-    nav.setAttribute('aria-busy','true');
+    setBusy(link || nav);
+    if(link) noticeTimer=setTimeout(()=>showNotice(link,url),400);
+    let fetching=true;
     const timeout=setTimeout(()=>controller?.signal===signal && controller.abort(),7000);
     try {
       const {html,base}=await load(url,signal);
-      if(version!==revision || signal.aborted) return;
+      if(version!==revision) return;
+      if(signal.aborted) throw new DOMException('Aborted','AbortError');
+      fetching=false;waitingInMenu=false;clearNotice();
       const parsed=new DOMParser().parseFromString(html,'text/html');
       const next=parsed.querySelector('main'), pageStyle=parsed.querySelector('head > style[data-page-style]');
       if(!next?.querySelector('[data-project-title]') || !pageStyle || !parsed.querySelector('.site-nav')) throw new Error('Invalid project document');
@@ -218,13 +293,30 @@
       particles?.cancel();
       pendingNavigation=null;
       event('navigationerror',url.href,{message:error.message});
-      history.scrollRestoration='auto';
-      location[pop?'replace':'assign'](url.href);
+      waitingInMenu=false;clearNotice();
+      if(fetching && link && !pop && !(error instanceof NativePageRequired)) {
+        window.SongDongNavigationUI?.sync(displayedURL);
+        showNotice(link,url,true);
+      } else {
+        // History has already moved on popstate. Native navigation also
+        // handles missing/redirected pages and unsupported HTML as usual.
+        history.scrollRestoration='auto';
+        location[pop?'replace':'assign'](url.href);
+      }
     } finally {
       clearTimeout(timeout);
-      if(version===revision) {controller=null;committing=false;nav.removeAttribute('aria-busy');}
+      if(version===revision) {controller=null;committing=false;setBusy(null);}
     }
   }
+  // Closing a slow mobile index is a deliberate return to the current page.
+  new MutationObserver(()=>{
+    if(!waitingInMenu || nav.classList.contains('menu-open')) return;
+    ++revision;controller?.abort();controller=null;
+    waitingInMenu=false;clearNotice();cancelNavigation('menu-closed');
+    window.SongDongTitleParticles?.cancel();
+    setBusy(null);
+    window.SongDongNavigationUI?.sync(displayedURL);
+  }).observe(nav,{attributes:true,attributeFilter:['class']});
   document.addEventListener('pointerover',queueIntent,{passive:true});
   document.addEventListener('focusin',queueIntent);
   for(const type of ['pointerout','focusout']) document.addEventListener(type,event=>{
@@ -241,14 +333,14 @@
       e.preventDefault();clearIntent();
       // Footer links keep this document and its index just like project links.
       // Only an actual index click owns the existing left-to-title particles.
-      navigate(url,{link:nav.contains(link)?link:null,keyboard:e.detail===0});
+      navigate(url,{link,keyboard:e.detail===0});
     }
   });
   addEventListener('popstate',e=>{
     const url=new URL(location.href);
     if(sameDocument(url)) navigateWithinPage(url,{pop:true,state:e.state});
     else if(projectURL(url)) navigate(url,{pop:true,restoreY:savedScroll(url,e.state)});
-    else {++revision;controller?.abort();cancelNavigation('document-navigation');window.SongDongTitleParticles?.cancel();history.scrollRestoration='auto';location.reload();}
+    else {++revision;controller?.abort();waitingInMenu=false;clearNotice();cancelNavigation('document-navigation');window.SongDongTitleParticles?.cancel();history.scrollRestoration='auto';location.reload();}
   });
   // Also cover programmatic location.hash changes and browsers that dispatch
   // hashchange without popstate. A handled traversal already updated this URL.

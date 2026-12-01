@@ -20,6 +20,12 @@ window.SongDongPage.register('atelier-next', scope => {
       return heading?.matches('[data-section]') ? {link,heading,label:link.textContent.trim(),top:0} : null;
     }).filter(Boolean);
     let currentLabel, labelAnimation, activeSection = null, positionsDirty = true, queued = 0;
+    const labelContents = () => {
+      const action = contents.open ? 'Hide sections' : 'Show sections';
+      const label = activeSection ? `${action} — ${activeSection.label}` : action;
+      summary.title = label;
+      summary.setAttribute('aria-label',label);
+    };
     if (summary && sections.length) {
       currentLabel = document.createElement('span');
       currentLabel.className = 'reader-current-section';
@@ -29,7 +35,8 @@ window.SongDongPage.register('atelier-next', scope => {
       marker.setAttribute('aria-hidden','true');
       marker.textContent = '＋';
       summary.replaceChildren(currentLabel,marker);
-      summary.setAttribute('aria-label','On this page — show sections');
+      labelContents();
+      scope.observe(new MutationObserver(labelContents)).observe(contents,{attributes:true,attributeFilter:['open']});
       contents.classList.add('has-sections');
     }
     const setSection = (section,visible) => {
@@ -40,8 +47,7 @@ window.SongDongPage.register('atelier-next', scope => {
       const label = section?.label || 'On this page';
       section?.link.setAttribute('aria-current','location');
       currentLabel.textContent = label;
-      summary.title = `${label} — show sections`;
-      summary.setAttribute('aria-label',`${label} — show sections`);
+      labelContents();
       labelAnimation?.cancel();
       // A short opacity settle keeps the new text readable immediately. The
       // reserved summary width never changes as section names get longer.
@@ -101,44 +107,76 @@ window.SongDongPage.register('atelier-next', scope => {
 
   document.querySelectorAll('[data-film]').forEach(film => {
     const button = film.querySelector('.film-play');
-    if (!button) return;
+    const stage = film.querySelector('.film-stage');
+    const external = film.querySelector('.film-external');
+    if (!button || !stage || !external) return;
     button.hidden = false;
     let player, timer = 0;
     const feedback = document.createElement('div'); feedback.className = 'film-feedback'; feedback.hidden = true;
     const message = document.createElement('span'); message.setAttribute('role','status');
     const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Reload video'; retry.hidden = true;
-    feedback.append(message,retry); film.append(feedback);
+    const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close player';
+    close.setAttribute('aria-label','Close video player'); close.hidden = true;
+    const actions = document.createElement('div'); actions.className = 'film-actions';
+    external.before(actions); actions.append(close,retry,external);
+    feedback.append(message); film.append(feedback);
+    const status = (text = '', loading = false) => {
+      if (loading) stage.setAttribute('aria-busy','true');
+      else stage.removeAttribute('aria-busy');
+      message.textContent = text;
+      feedback.dataset.loading = String(loading);
+      feedback.hidden = !text;
+    };
+    const closePlayer = () => {
+      clearTimeout(timer);
+      player?.remove();
+      player = null;
+      status(); close.hidden = retry.hidden = true;
+      film.classList.remove('film-playing');
+      button.hidden = false;
+      button.focus({preventScroll:true});
+    };
     const openPlayer = () => {
       clearTimeout(timer); player?.remove();
+      player = null;
+      close.hidden = false; button.hidden = true; retry.hidden = true;
+      if (!navigator.onLine) {
+        status('You’re offline. Reconnect to play the video.');
+        retry.hidden = false; retry.focus({preventScroll:true});
+        return;
+      }
       player = document.createElement('iframe');
       const current = player;
-      feedback.hidden = false; retry.hidden = true; feedback.dataset.loading = 'true';
-      message.textContent = 'Opening video player…';
+      status('Opening video player…',true);
       const offerFallback = text => {
         if (!scope.active || current !== player) return;
-        feedback.dataset.loading = 'false'; message.textContent = text; retry.hidden = false;
+        clearTimeout(timer); status(text); retry.hidden = false;
       };
       scope.listen(player,'load',() => {
         if (!scope.active || current !== player) return;
-        clearTimeout(timer); feedback.dataset.loading = 'false';
-        message.textContent = 'If the video does not play, use Open on YouTube.';
-        retry.hidden = false;
+        // An iframe load confirms the document, not its cross-origin playback.
+        // Keep both recovery actions available even when YouTube shows an error.
+        clearTimeout(timer); status(); retry.hidden = false;
       },{once:true});
-      scope.listen(player,'error',() => {clearTimeout(timer);offerFallback('Video unavailable. Reload it or use Open on YouTube.');},{once:true});
+      scope.listen(player,'error',() => offerFallback('Video unavailable. Reload it or use Open on YouTube.'),{once:true});
       timer = window.setTimeout(() => offerFallback('The video is taking longer to load. Reload it or use Open on YouTube.'),10000);
       player.title = button.getAttribute('aria-label').replace('Play film: ','') + ' — film';
       player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       player.allowFullscreen = true;
       player.referrerPolicy = 'strict-origin-when-cross-origin';
       player.src = `https://www.youtube-nocookie.com/embed/${film.dataset.film}?autoplay=1&playsinline=1&rel=0`;
-      film.querySelector('.film-stage').append(player);
-      button.hidden = true;
+      stage.append(player);
       film.classList.add('film-playing');
       player.focus();
     };
     scope.listen(button,'click',openPlayer);
     scope.listen(retry,'click',openPlayer);
-    scope.cleanup(() => {clearTimeout(timer);player?.remove();feedback.remove();});
+    scope.listen(close,'click',closePlayer);
+    scope.cleanup(() => {
+      clearTimeout(timer); player?.remove(); player = null;
+      stage.removeAttribute('aria-busy'); film.classList.remove('film-playing');
+      actions.replaceWith(external); feedback.remove(); button.hidden = true;
+    });
   });
 
   const loops = [];

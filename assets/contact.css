@@ -70,3 +70,28 @@
   .contact-label { flex-basis:32px; }
   .contact-address { font-size:14px; }
 }
+
+.contact-sheet .contact-copy-draft {
+  min-height: 44px;
+  padding: 8px 3px;
+  font-size: 14px;
+  color: #262626;
+}
+.contact-copy-fallback textarea {
+  display: block;
+  width: 100%;
+  min-height: 7em;
+  padding: 8px;
+  border: 1px solid #888;
+  border-radius: 3px;
+  background: #fff;
+  color: #202020;
+  font: 16px/1.45 Arial, Helvetica, sans-serif;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.contact-copy-fallback textarea:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+.contact-recipient .contact-copy { min-inline-size: max(44px, 8ch); }

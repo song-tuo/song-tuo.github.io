@@ -27,3 +27,57 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
   main .home-page.page{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
   .home-page .page-content{padding:15px!important;padding-bottom:max(15px,env(safe-area-inset-bottom))!important}
 }
+
+/* The same text that labels the artwork doubles as its readable view. */
+.home-animation .home-motion-toggle {
+  min-height: 44px;
+  padding-inline: 10px;
+  opacity: 1;
+  border-color: transparent;
+  color: #e7e7e7;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.home-page .home-stage.is-reading {
+  width: min(92cqw, 650px);
+  max-height: 100cqh;
+  overflow-y: auto;
+  text-align: left !important;
+}
+.home-stage.is-reading .home-animation {
+  position: relative;
+  height: auto;
+  aspect-ratio: auto;
+}
+.home-stage.is-reading canvas { display: none; }
+.home-stage.is-reading .home-motion-fallback {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  clip-path: none;
+  white-space: normal;
+}
+.home-stage.is-reading .home-motion-fallback--top {
+  margin: 0 0 .9em;
+  color: #c8c8c8;
+  text-align: left;
+  font: 500 clamp(14px, 2.65cqw, 17px)/1.4 "Archivo Study", Arial, sans-serif;
+}
+.home-stage.is-reading .home-motion-fallback--bottom {
+  color: #fff;
+  font: 400 clamp(17px, 4.05cqw, 25px)/1.44 "Archivo Study", Arial, sans-serif;
+  letter-spacing: -.015em;
+}
+.home-stage.is-reading .home-motion-fallback--bottom span {
+  display: inline;
+  white-space: normal;
+}
+.home-stage.is-reading .home-motion-toggle {
+  display: block;
+  position: static;
+  margin: 8px 0 0 auto;
+}
+.home-stage.is-reading .home-motion-toggle[hidden] { display: none; }
