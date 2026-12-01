@@ -1,4 +1,4 @@
-/* Local preview: a shared image feathered across, rather than at, the column edge. */
+/* Keep the image and its feather in one scrolling coordinate system. */
 .page.site-nav{
   --index-ink:#18291d;
   --index-secondary:#223226;
@@ -23,9 +23,11 @@
   top:0;
   left:0;
   width:100%;
-  background-image:linear-gradient(rgba(255,255,255,.60),rgba(255,255,255,.60)),url("media/index-hardware-background.webp");
-  background-position:center,center top;
-  background-size:cover,cover;
+  min-height:100%;
+  aspect-ratio:875 / 1554;
+  background-image:url("data:image/webp;base64,UklGRoIBAABXRUJQVlA4IHYBAABwCQCdASosAE4APqVGnEqmI6KhrNVbiMAUiWdnC9duWehtSosvvJY4x2iEnAXUDSj1hQ+MSz5UjH7s76PgkzYTIc+7Hmr1AUOnUeKmw+vfOlpScAAA/vCtXe77YOwxQ4OKG7Xye0sOQlGfuhwBAMlQLQ9tRw+VHSnwfNgEjer2Vnp34TbeqowI8U7So6FG2MuxhIXlrV4zfTyyNqWnDgpZh8+QoVpoExlbL3SkjPxsL3XR85X0AP2EYSGSmiUysZkKkagO0yP0F3pjvCY/Nk4oSnCSiyAfQNTrI1YYRZnB7oVWkOgQ7Kf0oSG8Z04+yYJPy9SX2TGwGbBo0FcS4yQVtjcE61tBhHF1bpaIZNYJJJPrgr43pxZ7d50OjKZN5mSdHjcf4CfzBK2AzwgUkvCMrwYXfdRx+D6F5FePhRACrMoZ4z1rBv1jU5VcEbKuWhvymtXSLJ4+W3bDluEbFdD0+vYs0gFqr1HAcy0XgaxslHX9XIaAAA==");
+  background-position:center top;
+  background-size:cover;
   background-repeat:no-repeat;
   --photo-mask:linear-gradient(to right,
     #000 var(--photo-fade-start),
@@ -36,6 +38,15 @@
     transparent var(--photo-fade-end));
   -webkit-mask-image:var(--photo-mask);
   mask-image:var(--photo-mask);
+}
+.index-photo-surface::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:center top / cover no-repeat;
+}
+@media not all and (max-width:800px){
+  .index-photo-surface::before{background-image:url("media/index-hardware-veil.webp")}
 }
 .site-nav bodycopy,.site-nav a,.site-nav .project-link,.site-nav .project-link.active{color:var(--index-ink)}
 .site-nav a:hover,.site-nav .project-link:hover,.site-nav .project-link:focus-visible{color:#0e1b12}
@@ -55,6 +66,7 @@
     transition:opacity 220ms var(--ui-ease),transform 260ms var(--ui-ease),visibility 0s 260ms;
   }
   .index-photo-surface{--photo-fade-start:calc(100vw - 72px);--photo-fade-end:100vw}
+  body:has(.site-nav.menu-open) .index-photo-backdrop .index-photo-surface::before{background-image:url("media/index-hardware-veil.webp")}
   body:has(.site-nav.menu-open) .index-photo-backdrop{visibility:visible;opacity:1;transform:translateY(0);transition-delay:0s}
 }
 @media(prefers-reduced-motion:reduce){.index-photo-backdrop{transition:none;transform:none}}

@@ -2,17 +2,8 @@
 (() => {
   'use strict';
   const nav = document.querySelector('.site-nav');
-  const main = document.querySelector('main');
-  if (!nav || !main || document.querySelector('[data-index-photo]')) return;
-  const backdrop = document.createElement('div');
-  backdrop.className = 'index-photo-backdrop';
-  backdrop.dataset.indexPhoto = '';
-  backdrop.setAttribute('aria-hidden', 'true');
-  const surface = document.createElement('div');
-  surface.className = 'index-photo-surface';
-  backdrop.append(surface);
-  // Paint above the page's original backdrop and below its content column.
-  document.body.insertBefore(backdrop, main);
+  const surface = document.querySelector('[data-index-photo] .index-photo-surface');
+  if (!nav || !surface) return;
   let frame = 0, needsSize = true;
   function paint() {
     frame = 0;
@@ -34,5 +25,5 @@
   observer.observe(nav);
   const content = nav.querySelector('.page-content');
   if (content) observer.observe(content);
-  queue(true);
+  paint();
 })();
