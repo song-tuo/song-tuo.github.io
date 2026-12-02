@@ -79,8 +79,23 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
   .site-nav .pride-flag:is(:hover,:focus-visible,.is-hovered) > .pride-message { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
 }
 @media (max-width:800px) {
-  .site-nav { display:flex; opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity 220ms var(--ui-ease),transform 260ms var(--ui-ease),visibility 0s 260ms; }
-  .site-nav.menu-open { opacity:1; visibility:visible; transform:translateY(0); transition-delay:0s; }
+  /* Let the fixed index scroll in the space below the mobile header. */
+  .site-nav.page {
+    display:block;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity 220ms var(--ui-ease),visibility 0s 220ms;
+  }
+  .site-nav.menu-open {
+    pointer-events:auto;
+    touch-action:pan-y pinch-zoom;
+    opacity:1;
+    visibility:visible;
+    transition-delay:0s;
+  }
   .slide-toggle { opacity:1; }
   .mobile-header button { min-width:64px; min-height:44px; }
   .mobile-header { background:rgba(255,255,255,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-bottom-color:rgba(0,0,0,.1); }

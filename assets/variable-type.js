@@ -7,7 +7,7 @@
   let targets=[],raf=0,measureFrame=0,last=0,busy=false,ready=false,pulse=null;
   let metricsDirty=false,viewportWidth=innerWidth;
   const clamp=n=>Math.max(0,Math.min(1,n));
-  const profiles={name:{width:125,weight:290,radius:150},title:{width:124,weight:280,radius:175},index:{width:108,weight:320,radius:90}};
+  const profiles={title:{width:124,weight:280,radius:175},index:{width:108,weight:320,radius:90}};
 
   function enhance(element,kind){
     if(!element || element.classList.contains('vt-target'))return;
@@ -109,8 +109,6 @@
   function mount(initial=false){
     if(!ready)return;
     if(initial){
-      enhance(document.querySelector('.site-nav bodycopy>h1:first-child'),'name');
-      enhance(document.querySelector('.mobile-header>a'),'name');
       document.querySelectorAll('.site-nav .project-link .nav-title').forEach(el=>enhance(el,'index'));
     }
     document.querySelectorAll('main [data-project-title]').forEach(el=>enhance(el,'title'));

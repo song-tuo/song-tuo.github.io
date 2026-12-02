@@ -3,9 +3,9 @@
   'use strict';
   if (window.TuoTuoPocket) return;
   const nav = document.querySelector('.site-nav');
-  const roll = nav?.querySelector('.tuotuo-roll');
+  const label = nav?.querySelector('.pocket-label');
   const artwork = window.TuoTuoPocketArt;
-  if (!roll || !artwork?.length) return;
+  if (!label || !artwork?.length) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width:800px)');
   const trigger = document.createElement('button');
@@ -13,7 +13,7 @@
   trigger.setAttribute('aria-label', 'Open Tuo Tuo’s pocket');
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'tuotuo-pocket');
-  roll.before(trigger); trigger.append(roll);
+  label.before(trigger); trigger.append(label);
   const mark = document.createElement('span'); mark.className = 'pocket-trigger-mark';
   mark.setAttribute('aria-hidden', 'true'); trigger.append(mark);
 

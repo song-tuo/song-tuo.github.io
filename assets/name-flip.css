@@ -1,0 +1,65 @@
+.site-nav a.name-flip,
+.mobile-header a.name-flip {
+  --name-depth: .46em;
+  --ink-start: .025em;
+  --ink-end: .05em;
+  position: relative;
+  display: inline-grid;
+  vertical-align: baseline;
+  white-space: nowrap;
+  text-indent: 0;
+  perspective: 420px;
+  font-family: 'Archivo Study', Arial, Helvetica, sans-serif !important;
+  font-weight: 540 !important;
+  font-stretch: 100% !important;
+  font-variation-settings: normal !important;
+  font-feature-settings: normal !important;
+  font-kerning: none;
+  letter-spacing: 0 !important;
+  color: #141414 !important;
+  text-decoration: none;
+  opacity: 1;
+}
+
+/* Only the word sets the link's width. Both sides turn around the same axis. */
+.name-flip .name-word {
+  display: inline-block;
+  font: inherit !important;
+  letter-spacing: inherit;
+  text-indent: 0;
+  color: inherit !important;
+  transform: translateZ(calc(0px - var(--name-depth))) rotateX(0deg) translateZ(var(--name-depth));
+}
+.name-flip .name-word,
+.name-flip .name-row {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.name-flip .name-row {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--ink-start) var(--ink-end);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateZ(calc(0px - var(--name-depth))) rotateX(-90deg) translateZ(var(--name-depth));
+}
+.name-flip.is-showing .name-word, .name-flip.is-showing .name-row { will-change: transform; }
+.name-flip .name-face {
+  display: block;
+  flex: 0 0 22%;
+  aspect-ratio: 128 / 136;
+  background: transparent var(--expression-sheet, none) 0% center / 400% 100% no-repeat;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.name-flip .name-face[data-portrait="wink"] { background-position-x: 33.333333%; }
+.name-flip .name-face[data-portrait="surprise"] { background-position-x: 66.666667%; }
+.name-flip .name-face[data-portrait="laugh"] { background-position-x: 100%; }
+.pocket-label { white-space: nowrap; font: inherit !important; letter-spacing: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .name-flip .name-row { display: none; }
+  .name-flip .name-word { visibility: visible !important; transform: none !important; transition: none; }
+}
