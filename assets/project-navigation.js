@@ -340,7 +340,13 @@
     const url=new URL(location.href);
     if(sameDocument(url)) navigateWithinPage(url,{pop:true,state:e.state});
     else if(projectURL(url)) navigate(url,{pop:true,restoreY:savedScroll(url,e.state)});
-    else {++revision;controller?.abort();waitingInMenu=false;clearNotice();cancelNavigation('document-navigation');window.SongDongTitleParticles?.cancel();history.scrollRestoration='auto';location.reload();}
+    else {
+      ++revision;controller?.abort();waitingInMenu=false;clearNotice();cancelNavigation('document-navigation');
+      window.SongDongTitleParticles?.cancel();history.scrollRestoration='auto';
+      // This reload completes a Back/Forward traversal to a different document.
+      history.replaceState({...history.state,__openingHistoryTraversal:true},'');
+      location.reload();
+    }
   });
   // Also cover programmatic location.hash changes and browsers that dispatch
   // hashchange without popstate. A handled traversal already updated this URL.

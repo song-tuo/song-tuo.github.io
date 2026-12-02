@@ -1,8 +1,9 @@
-/* A one-shot field of typeset cells. Only its irregular edge changes each frame. */
+/* Four arrangements of the same printed characters, timed before the first frame. */
 (() => {
   'use strict';
   const gate = window.SongDongOpening;
   if (!gate) return;
+  const media = new URL('media/', document.currentScript.src);
   const canvas = document.createElement('canvas');
   canvas.className = 'home-opening-mask';
   canvas.setAttribute('aria-hidden', 'true');
@@ -30,13 +31,55 @@
       + .08 * noise(x * 5.4, y * 5.4, seed + 23) + .04 * hash(Math.round(x * 37), Math.round(y * 37), seed);
   }
 
-  function printTile(cell, row, paper, pixel, ground) {
+  function joinedClusters(x, y, seed) {
+    const main = threshold(.82 * x, .82 * y, seed);
+    const neighbor = .09 + .85 * noise(.94 * x + 1.32, .94 * y + .4, seed + 9);
+    // Nearby patches grow together where either field arrives early.
+    return .045 + .75 * Math.min(main, neighbor) + .25 * main;
+  }
+  const prints = {
+    islands: {
+      form: (u, v) => threshold(u + .3, v + .7, 17),
+      reveal: (u, v) => threshold(u + 1.3, v + .9, 41)
+    },
+    flecks: {
+      form: (u, v) => threshold(1.95 * u + .4, 1.95 * v + .25, 61),
+      reveal: (u, v) => threshold(2.1 * u + .6, 2.1 * v + .8, 79)
+    },
+    joining: {
+      form: (u, v) => joinedClusters(u + .24, v + .91, 91),
+      reveal: (u, v) => joinedClusters(u + 1.12, v + .24, 151)
+    },
+    fragments: {
+      form: (u, v) => threshold(.88 * u + .22, .88 * v + .7, 107),
+      reveal(u, v, formed) {
+        // The first dense patches linger as smaller groups of type break away.
+        const crumbs = threshold(3.18 * u + .73, 3.18 * v + .64, 139);
+        return .5 + 1.38 * (.46 * (1 - formed) + .54 * crumbs - .5);
+      }
+    }
+  };
+  function choosePrint() {
+    const names = Object.keys(prints);
+    const key = 'songdong:opening-prints:1';
+    let previous = {};
+    try { previous = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
+    const unplayed = previous.version === 2 && Array.isArray(previous.remaining)
+      ? names.filter(name => previous.remaining.includes(name)) : [];
+    const pool = unplayed.length ? unplayed : names;
+    const choices = pool.length > 1 ? pool.filter(name => name !== previous.last) : pool;
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    try {
+      sessionStorage.setItem(key, JSON.stringify({version:2, last:next, remaining:pool.filter(name => name !== next)}));
+    } catch {}
+    return next;
+  }
+
+  function printTile(cell, row, pixel, ground) {
     const tile = document.createElement('canvas');
     tile.width = cell * 29;
     tile.height = row * 19;
     const pen = tile.getContext('2d');
-    pen.fillStyle = paper;
-    pen.fillRect(0, 0, tile.width, tile.height);
     const glyphs = '0123456789[]{}<>:+/=.~*SD';
     pen.font = Math.round(row * .78) + 'px ui-monospace, Menlo, Consolas, monospace';
     pen.textAlign = 'center';
@@ -52,14 +95,36 @@
     return tile;
   }
 
-  function start() {
+  function prepareFields(print, columns, rows, cell, row, scale) {
+    const form = new Uint8Array(columns * rows), reveal = new Uint8Array(form.length);
+    const w = canvas.width, h = canvas.height;
+    const island = Math.max(110 * scale, Math.min(310 * scale, Math.min(w, h) * .42));
+    const byte = value => Math.round(255 * Math.max(0, Math.min(1, value)));
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        const at = y * columns + x;
+        const u = x * cell / island, v = y * row / island;
+        const formed = print.form(u, v);
+        form[at] = byte(formed);
+        reveal[at] = byte(print.reveal(u, v, formed));
+      }
+    }
+    return {form, reveal};
+  }
+
+  function loadImage(name) {
+    const image = new Image();
+    image.src = new URL(name, media).href;
+    return image.decode().then(() => image, () => null);
+  }
+
+  function start(wash, grain) {
     const ctx = canvas.getContext('2d');
-    if (!ctx || !document.querySelector('main .home-page')) { gate.stop(); return; }
-    const styles = document.documentElement.style;
-    const paper = styles.getPropertyValue('--home-paper').trim();
-    const ground = styles.getPropertyValue('--home-ground').trim();
-    const pixel = styles.getPropertyValue('--home-pixel').trim();
-    if (!paper || !ground || !pixel) { gate.stop(); return; }
+    if (!ctx) { gate.stop(); return; }
+    const styles = getComputedStyle(document.documentElement);
+    const paper = styles.getPropertyValue('--home-paper').trim() || '#c8e1dd';
+    const ground = styles.getPropertyValue('--home-ground').trim() || '#387478';
+    const pixel = styles.getPropertyValue('--home-pixel').trim() || '#4d7f83';
     const width = document.documentElement.clientWidth, height = window.innerHeight;
     window.addEventListener('resize', () => {
       if (document.documentElement.clientWidth !== width || Math.abs(innerHeight - height) > 2) gate.stop();
@@ -71,19 +136,30 @@
     const cell = Math.max(1, Math.round(pitch * scale));
     const row = Math.round(cell * 1.25);
     const columns = Math.ceil(canvas.width / cell), rows = Math.ceil(canvas.height / row);
-    const printed = ctx.createPattern(printTile(cell, row, paper, pixel, ground), 'repeat');
-    const form = new Uint8Array(columns * rows), reveal = new Uint8Array(form.length);
-    const island = Math.max(110, Math.min(310, Math.min(width, height) * .42)) * scale;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < columns; x++) {
-        const at = y * columns + x, u = x * cell / island, v = y * row / island;
-        form[at] = Math.round(255 * threshold(u + .3, v + .7, 17));
-        reveal[at] = Math.round(255 * threshold(u + 1.3, v + .9, 41));
-      }
+    const edition = choosePrint();
+    canvas.dataset.openingPrint = edition;
+    const glyphs = ctx.createPattern(printTile(cell, row, pixel, ground), 'repeat');
+    const sheet = document.createElement('canvas');
+    sheet.width = canvas.width;
+    sheet.height = canvas.height;
+    const ink = sheet.getContext('2d');
+    ink.fillStyle = paper;
+    ink.fillRect(0, 0, sheet.width, sheet.height);
+    if (wash) ink.drawImage(wash, 0, 0, sheet.width, sheet.height);
+    if (grain) {
+      ink.save();
+      const tileScale = 120 * scale / grain.naturalWidth;
+      ink.scale(tileScale, tileScale);
+      ink.globalCompositeOperation = 'soft-light';
+      ink.fillStyle = ink.createPattern(grain, 'repeat');
+      ink.fillRect(0, 0, sheet.width / tileScale, sheet.height / tileScale);
+      ink.restore();
     }
+    let printed = null;
+    const {form, reveal} = prepareFields(prints[edition], columns, rows, cell, row, scale);
 
     // Fill adjacent cells in a single run. Character shapes are rasterized only once.
-    function fillRuns(field, limit, uncover) {
+    function fillRuns(field, limit, uncover, pattern) {
       ctx.beginPath();
       for (let y = 0; y < rows; y++) {
         let from = -1;
@@ -97,7 +173,7 @@
           }
         }
       }
-      ctx.fillStyle = printed;
+      ctx.fillStyle = pattern;
       ctx.fill();
     }
 
@@ -108,15 +184,21 @@
       const elapsed = now - started;
       if (elapsed >= duration) { gate.stop(); return; }
       if (elapsed < formMs) {
-        ctx.fillStyle = paper;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        fillRuns(form, 256 * elapsed / formMs, false);
-      } else if (elapsed < formMs + holdMs) {
-        ctx.fillStyle = printed;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(sheet, 0, 0);
+        fillRuns(form, 256 * elapsed / formMs, false, glyphs);
       } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        fillRuns(reveal, 256 * (elapsed - formMs - holdMs) / clearMs, true);
+        if (!printed) {
+          // Once the characters have all appeared, the dissolve can reuse the finished sheet.
+          ink.fillStyle = glyphs;
+          ink.fillRect(0, 0, sheet.width, sheet.height);
+          printed = ctx.createPattern(sheet, 'no-repeat');
+        }
+        if (elapsed < formMs + holdMs) {
+          ctx.drawImage(sheet, 0, 0);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          fillRuns(reveal, 256 * (elapsed - formMs - holdMs) / clearMs, true, printed);
+        }
       }
       frame = requestAnimationFrame(draw);
     }
@@ -124,8 +206,13 @@
     draw(started);
     gate.ready();
   }
-  // Measure the viewport on its first frame, after the mobile layout is established.
-  frame = requestAnimationFrame(() => {
-    try { start(); } catch { gate.stop(); }
+  // A direct refresh can fetch the renderer before the parser creates the body.
+  Promise.all([loadImage('pale-blue-wash.png'), loadImage('surface-grain.png')]).then(([wash, grain]) => {
+    if (gate.signal.aborted) return;
+    function begin() {
+      if (!document.body) { frame = requestAnimationFrame(begin); return; }
+      try { start(wash, grain); } catch { gate.stop(); }
+    }
+    frame = requestAnimationFrame(begin);
   });
 })();

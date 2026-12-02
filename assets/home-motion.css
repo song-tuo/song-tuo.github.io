@@ -3,6 +3,17 @@
   background-color: var(--home-ground);
   background-blend-mode: screen;
 }
+.home-page > .backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--reading-shade, transparent) 0 0),
+              url("media/surface-grain.png") 0 0 / 120px 120px repeat,
+              url("media/teal-wash.png") center / 100% 100% no-repeat var(--home-ground);
+  background-blend-mode: normal, soft-light, normal;
+  -webkit-mask-image: linear-gradient(to right, transparent 20%, black 52%);
+  mask-image: linear-gradient(to right, transparent 20%, black 52%);
+}
 .home-page > .backdrop::after {
   content: "";
   position: absolute;
@@ -12,6 +23,7 @@
   mask: url("media/home-dot-mask.png") repeat;
 }
 .home-page:has(.home-stage.is-reading) > .backdrop::after { opacity: .25; }
+.home-page:has(.home-stage.is-reading) > .backdrop { --reading-shade: rgb(23 49 61 / .13); }
 .home-animation{background:transparent;container-type:inline-size;overflow:hidden}
 .home-animation canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);background:transparent}
 .home-animation [data-text-field]{position:absolute;inset:0;pointer-events:none}
@@ -38,6 +50,7 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 .home-page .home-stage>.home-animation{display:block;width:100%;flex:none;margin:0}
 @media(max-width:800px){
   main .home-page > .backdrop { background: var(--home-ground) !important; }
+  .home-page > .backdrop::before { -webkit-mask-image: none; mask-image: none; }
   .home-page > .backdrop::after { inset-inline-start: 0; background: var(--home-pixel); }
   main .home-page.page{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
   .home-page .page-content{padding:15px!important;padding-bottom:max(15px,env(safe-area-inset-bottom))!important}
@@ -48,6 +61,7 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
   min-height: 44px;
   padding-inline: 10px;
   opacity: 1;
+  background: transparent;
   border-color: transparent;
   color: var(--home-ink);
   text-decoration: underline;

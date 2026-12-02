@@ -4,13 +4,17 @@
 .contact-page .page-content { display:flex; justify-content:center; padding:clamp(24px,4vw,60px); }
 .contact-page bodycopy { display:flex; justify-content:center; }
 .contact-sheet {
-  --contact-ink:#17190f;
-  --contact-muted:#202218;
+  --contact-ink:#14160e;
+  --contact-muted:#13150e;
   --contact-rule:#666649;
   --contact-control:#b9b89b;
   --atelier-rule:#797854;
   width:min(100%,490px); padding:10px; border:1px solid var(--atelier-rule); border-radius:11px;
-  background:#8e8c66; color:var(--contact-ink); box-shadow:0 8px 32px rgb(0 0 0 / .045);
+  background: linear-gradient(rgb(151 149 111 / .40) 0 0),
+              url("media/surface-grain.png") 0 0 / 120px 120px repeat,
+              url("media/olive-wash.png") center / 100% 100% no-repeat #8e8c66;
+  background-blend-mode: normal, soft-light, normal;
+  color:var(--contact-ink); box-shadow:0 8px 32px rgb(0 0 0 / .045);
   font:14.5px/1.45 Arial,Helvetica,sans-serif;
 }
 .contact-sheet :where(*) { font-size:inherit; letter-spacing:normal; }

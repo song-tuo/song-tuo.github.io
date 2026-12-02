@@ -1,5 +1,68 @@
 <!doctype html>
 <html lang="en"><head><link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=901ab686724d"><meta charset="utf-8"><link rel="preload" as="image" type="image/webp" media="(prefers-reduced-motion: no-preference)" href="../assets/media/name-portraits-four.webp"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style data-opening-style>
+html.home-opening-pending::after,.home-opening-mask{position:fixed;inset:0;z-index:10050;pointer-events:none}
+html.home-opening-pending::after{content:"";background:url("../assets/media/surface-grain.png") 0 0 / 120px 120px repeat,url("../assets/media/pale-blue-wash.png") center / 100% 100% no-repeat var(--home-paper,#c8e1dd);background-blend-mode:soft-light,normal}
+.home-opening-mask{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){html.home-opening-pending::after,.home-opening-mask{display:none}}
+</style>
+<script data-opening-entry data-renderer="../assets/home-opening.js?v=fad50ff002fe">
+(() => {
+  const entry = document.currentScript;
+  const home = entry.hasAttribute('data-home');
+  const url = new URL(location.href);
+  const reason = url.searchParams.get('opening');
+  const byName = home && reason === 'name';
+  const traversal = history.state?.__openingHistoryTraversal;
+  if (byName || traversal) {
+    const state = {...history.state};
+    delete state.__openingHistoryTraversal;
+    if (byName) url.searchParams.delete('opening');
+    history.replaceState(state, '', url);
+  }
+  const type = performance.getEntriesByType('navigation')[0]?.type
+    ?? ['navigate', 'reload', 'back_forward'][performance.navigation?.type];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (traversal || type === 'back_forward' || reduced.matches) return;
+  let play = type === 'reload' || byName || (home && reason === 'replay');
+  if (home && !url.hash) {
+    try {
+      const key = 'songdong:blue-opening:1';
+      play ||= !sessionStorage.getItem(key);
+      sessionStorage.setItem(key, '1');
+    } catch { play = true; }
+  }
+  if (!play) return;
+
+  function begin() {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', begin);
+    if (reduced.matches) return;
+    const root = document.documentElement;
+    const life = new AbortController();
+    const {signal} = life;
+    const stop = () => life.abort();
+    const timeout = setTimeout(stop, 650);
+    const ready = () => { clearTimeout(timeout); root.classList.remove('home-opening-pending'); };
+    signal.addEventListener('abort', () => { ready(); delete window.SongDongOpening; }, {once:true});
+    for (const event of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+      window.addEventListener(event, stop, {capture:true, passive:true, signal});
+    document.addEventListener('navigationstart', stop, {signal});
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, {signal});
+    reduced.addEventListener('change', () => { if (reduced.matches) stop(); }, {signal});
+    root.classList.add('home-opening-pending');
+    window.SongDongOpening = {signal, ready, stop};
+    const script = document.createElement('script');
+    script.src = entry.dataset.renderer;
+    script.onerror = stop;
+    document.head.append(script);
+  }
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', begin);
+    addEventListener('pagehide', () => document.removeEventListener('visibilitychange', begin), {once:true});
+  } else begin();
+})();
+</script>
 <title>Theory as Apparatus — SongDong</title><meta name="description" content="Song Dong (Tuo Tuo) — Interaction, Inquiry, Computation, Architecture and other works.">
 <link rel="stylesheet" href="../assets/base.css?v=cb26f65f8eab"><link rel="stylesheet" href="../assets/original.css?v=5fc39a9640bd"><link rel="stylesheet" href="../assets/overrides.css?v=163f501dfc39">
 <style data-page-style>:root{--portfolio-font:Arial, Helvetica, sans-serif}[id="D0583356179"] .page-content {
@@ -15,12 +78,12 @@
 	justify-content: flex-start;
 	min-height: var(--viewport-height);
 }
-</style><link rel="stylesheet" href="../assets/custom.css?v=f8c726d5a29d"><link rel="stylesheet" href="../assets/ui-polish.css?v=5b315721aac9"><link rel="stylesheet" href="../assets/title-particles.css?v=25cf15af3a61"><script defer src="../assets/serif-fonts.js?v=1faa38563e10"></script><script defer src="../assets/page-runtime.js?v=236982091f6d"></script><script defer src="../assets/site.js?v=a16e0243388f"></script><script defer src="../assets/nav-particles.js?v=08f029556b38"></script><script defer src="../assets/title-particles.js?v=a186d483aa5e"></script><script defer src="../assets/project-navigation.js?v=f18ec3e3753e"></script><script defer src="../assets/page-motion.js?v=4df67acdbab4"></script><link rel="stylesheet" href="../assets/serif.css?v=49d21f0a7437"><link rel="stylesheet" href="../assets/atelier.css?v=ae190ee0dcbd"><link rel="stylesheet" href="../assets/atelier-next.css?v=5fff00a7c745">
+</style><link rel="stylesheet" href="../assets/custom.css?v=f8c726d5a29d"><link rel="stylesheet" href="../assets/ui-polish.css?v=5b315721aac9"><link rel="stylesheet" href="../assets/title-particles.css?v=25cf15af3a61"><script defer src="../assets/serif-fonts.js?v=1faa38563e10"></script><script defer src="../assets/page-runtime.js?v=236982091f6d"></script><script defer src="../assets/site.js?v=a16e0243388f"></script><script defer src="../assets/nav-particles.js?v=08f029556b38"></script><script defer src="../assets/title-particles.js?v=a186d483aa5e"></script><script defer src="../assets/project-navigation.js?v=2cef65399a47"></script><script defer src="../assets/page-motion.js?v=4df67acdbab4"></script><link rel="stylesheet" href="../assets/serif.css?v=49d21f0a7437"><link rel="stylesheet" href="../assets/atelier.css?v=ae190ee0dcbd"><link rel="stylesheet" href="../assets/atelier-next.css?v=5fff00a7c745">
 <link rel="stylesheet" href="../assets/counter-motion.css?v=ded0cf827958"><script defer src="../assets/atelier-next.js?v=a799d85d1249"></script><noscript><style>.reading-project main gallery-slideshow{display:block;aspect-ratio:auto;margin-bottom:28px!important}.reading-project main gallery-slideshow>media-item{display:block;height:auto;margin-bottom:16px}.reading-project main gallery-slideshow>media-item>img{height:auto}</style></noscript><link rel="canonical" href="https://bysongdong.com/int%E2%80%93%CE%B5-theory-as-apparatus/">
 <link rel="preload" href="../assets/fonts/Archivo-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/variable-type.css?v=e0e04cb01410"><script defer src="../assets/variable-type.js?v=cf09654f908b"></script><link rel="stylesheet" href="../assets/name-flip.css?v=43501970b1e4"><script defer src="../assets/name-flip.js?v=293953356fa8"></script><link rel="stylesheet" href="../assets/tuotuo-pocket.css?v=35c268e2a020"><script defer src="../assets/tuotuo-pocket-art.js?v=bfe1548323fd"></script><script defer src="../assets/tuotuo-pocket.js?v=b16feae77203"></script></head>
 <body class="reading-project"><a class="skip-link" href="#main">Skip to content</a>
-<header class="mobile-header"><a class="name-flip" href="../index.html" aria-label="Song DONG"><span class="name-word">Song DONG</span></a><button data-menu aria-expanded="false" aria-controls="D0583356179" type="button">Index</button></header>
-<nav id="D0583356179" class="page site-nav" aria-label="Projects"><div class="page-layout"><div class="page-content"><bodycopy><h1 style="line-height: 1.7;"><span style="--font-scale: 0.9;"><a class="name-flip" href="../index.html" aria-label="Song DONG"><span class="name-word">Song DONG</span></a></span><br />
+<header class="mobile-header"><a class="name-flip" href="../index.html?opening=name" aria-label="Song DONG"><span class="name-word">Song DONG</span></a><button data-menu aria-expanded="false" aria-controls="D0583356179" type="button">Index</button></header>
+<nav id="D0583356179" class="page site-nav" aria-label="Projects"><div class="page-layout"><div class="page-content"><bodycopy><h1 style="line-height: 1.7;"><span style="--font-scale: 0.9;"><a class="name-flip" href="../index.html?opening=name" aria-label="Song DONG"><span class="name-word">Song DONG</span></a></span><br />
 </h1><hr /><span style="--font-scale: 0.8;"><span class="pocket-label">( Tuo Tuo)</span><br />
 </span><br />
 <br />
