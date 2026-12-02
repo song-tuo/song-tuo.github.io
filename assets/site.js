@@ -44,7 +44,10 @@
   const lockScroll = () => { document.body.style.overflow = nav?.classList.contains('menu-open') || document.querySelector('.lightbox[open]') ? 'hidden' : ''; };
   const setMenu = requested => {
     const open = requested && mobile.matches, wasOpen = nav?.classList.contains('menu-open');
-    if (!open && wasOpen && nav.contains(document.activeElement)) menu?.focus({preventScroll:true});
+    // A touch tap in WebKit can leave focus on body while keys still target the index.
+    if (!open && wasOpen && (nav.contains(document.activeElement) || document.activeElement === document.body)) {
+      menu?.focus({preventScroll:true});
+    }
     nav?.classList.toggle('menu-open',open);
     if (nav) nav.inert = mobile.matches && !open;
     menu?.setAttribute('aria-expanded',String(open));
