@@ -42,8 +42,17 @@ html.home-opening-pending::after{content:"";background:url("/assets/media/surfac
     const life = new AbortController();
     const {signal} = life;
     const stop = () => life.abort();
-    const timeout = setTimeout(stop, 650);
-    const ready = () => { clearTimeout(timeout); root.classList.remove('home-opening-pending'); };
+    // Parsing and first-visit network requests overlap. Count the short
+    // fail-open interval from a usable document and bound the total wait.
+    const hardLimit = setTimeout(stop, 1600);
+    let parsedLimit = 0;
+    const afterParse = () => { parsedLimit = setTimeout(stop, 650); };
+    const ready = () => {
+      clearTimeout(hardLimit);
+      clearTimeout(parsedLimit);
+      document.removeEventListener('DOMContentLoaded', afterParse);
+      root.classList.remove('home-opening-pending');
+    };
     signal.addEventListener('abort', () => { ready(); delete window.SongDongOpening; }, {once:true});
     for (const event of ['pointerdown','touchstart','wheel','keydown','pagehide'])
       window.addEventListener(event, stop, {capture:true, passive:true, signal});
@@ -51,9 +60,22 @@ html.home-opening-pending::after{content:"";background:url("/assets/media/surfac
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, {signal});
     reduced.addEventListener('change', () => { if (reduced.matches) stop(); }, {signal});
     root.classList.add('home-opening-pending');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterParse, {once:true, signal});
+    else afterParse();
     window.SongDongOpening = {signal, ready, stop};
+    const rendererURL = new URL(entry.dataset.renderer, document.baseURI);
+    // Fetch the original paper and grain alongside the renderer on cold visits.
+    for (const name of ['pale-blue-wash.png', 'surface-grain.png']) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = new URL('media/' + name, rendererURL).href;
+      document.head.append(preload);
+    }
     const script = document.createElement('script');
-    script.src = entry.dataset.renderer;
+    script.fetchPriority = 'high';
+    script.src = rendererURL.href;
     script.onerror = stop;
     document.head.append(script);
   }
