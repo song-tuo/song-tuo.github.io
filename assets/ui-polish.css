@@ -66,7 +66,7 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
 }
 .site-nav .pride-flag > .pride-message {
   position:absolute; left:0; top:50%; width:max-content;
-  font:600 clamp(14px,1.2vw,18px)/1.1 var(--portfolio-font);
+  font:600 1.6rem/1.1 var(--portfolio-font);
   letter-spacing:-.025em; white-space:nowrap;
   background:linear-gradient(105deg,#a01832 0%,#9a4300 20%,#716300 38%,#086b3b 55%,#1749ad 74%,#70218d 100%);
   -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -136,7 +136,7 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
 .lightbox .lightbox-feedback .retry:hover { background:#f3f3f3; color:#111; }
 .lightbox .lightbox-feedback .retry:focus-visible { outline:2px solid #6f8caf; outline-offset:3px; }
 @media (max-width:600px) {
-  .lightbox-feedback { width:calc(100% - 40px); gap:10px; padding:8px 10px; font-size:13px; }
+  .lightbox-feedback { width:calc(100% - 40px); gap:10px; padding:8px 10px; }
 }
 
 .lightbox-stage {

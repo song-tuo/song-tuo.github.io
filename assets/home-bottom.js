@@ -4,6 +4,9 @@
   'use strict';
   // Serif metrics and ink masks must be sampled from the loaded local face.
   await window.SongDongFontsReady;
+  const colors = document.documentElement.style;
+  const inkColor = colors.getPropertyValue('--home-ink').trim();
+  const pixelColor = colors.getPropertyValue('--home-pixel').trim();
   const FONT = '"Bodoni Moda", Georgia, serif';
   const width = 1072, height = 805, duration = 69;
   const sculptureDuration = 5.35, typingStart = sculptureDuration, typingEnd = 65.75;
@@ -73,7 +76,7 @@
     const h = Math.max(1, Math.ceil(m.actualBoundingBoxDescent) - top + 2);
     canvas.width = w * 2; canvas.height = h * 2;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.font = font; ctx.fillStyle = '#fff';
+    ctx.font = font; ctx.fillStyle = inkColor;
     ctx.textAlign = sculptureLetter ? 'center' : 'left';
     ctx.textBaseline = sculptureLetter ? 'middle' : 'alphabetic';
     ctx.fillText(char, -left, -top);
@@ -260,7 +263,7 @@
     // whole sculpture when the endpoints rotate through the back of the orbit.
     drawItems.sort((a,b) => a.z - b.z);
     const alpha = ctx.globalAlpha;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = pixelColor;
     for (const p of drawItems) {
       ctx.globalAlpha = alpha * opacity * (.58 + .42 * p.depth) * (p.alpha ?? 1);
       if (p.kind === 'grain') {
@@ -508,7 +511,7 @@
       dust.particles[alive++] = p;
     }
     dust.particles.length = alive;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = pixelColor;
     for (let ink = 0; ink < 3; ink++) for (let bucket = 0; bucket < 3; bucket++) {
       ctx.beginPath();
       for (const p of dust.particles) {
@@ -536,7 +539,7 @@
     field?.draw(seconds, {mix: options.reducedMotion ? 1 : fieldMix,
       pointer:options.textPointer, reducedMotion:options.reducedMotion,
       pixelWidth:ctx.canvas.width, pixelHeight:ctx.canvas.height});
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = inkColor;
     if (options.reducedMotion) {clearDust(); biography(ctx, time, true);}
     else {
       if (time < sculptureDuration) {

@@ -8,6 +8,10 @@
   'use strict';
   // Resolve the local face before caching glyphs and their particle samples.
   await window.SongDongFontsReady;
+  const colors = document.documentElement.style;
+  const ink = colors.getPropertyValue('--home-ink').trim();
+  const pixel = colors.getPropertyValue('--home-pixel').trim();
+  const ground = colors.getPropertyValue('--home-ground').trim();
 
   const WIDTH = 1072;
   const HEIGHT = 164;
@@ -41,7 +45,7 @@
     canvas.height = 120;
     const pen = canvas.getContext('2d');
     pen.scale(2, 2);
-    pen.fillStyle = '#fff';
+    pen.fillStyle = ink;
     pen.font = `${bold ? '600' : '500'} 36px ${FONT}`;
     pen.textAlign = 'center';
     pen.textBaseline = 'alphabetic';
@@ -107,11 +111,11 @@
       drawLetter(ctx, TEXT[i], 536.1 + (i - (TEXT.length - 1) / 2) * phraseSpacing + pointer.x * 3, 50 + jitter + pointer.y * 2, true, phraseScale);
     }
     // Fine dark scan lines give the flickering letters their original texture.
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = ground;
     ctx.globalAlpha = 0.18 * opacity;
     for (let y = 67 + (tick % 2); y < 97; y += 4) ctx.fillRect(16, y, 1040, 0.75);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = ink;
   }
 
   function drawPhrase(ctx, spacing, center, time = 0) {
@@ -129,9 +133,8 @@
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = '#fff';
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = pixel;
     if (reducedMotion) {
       drawPhrase(ctx, phraseSpacing, 536.1);
     } else if (time > 0.07 && time < 2.7) {

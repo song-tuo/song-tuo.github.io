@@ -105,18 +105,24 @@
   in vec2 texcoord;
   in float ink;
   out vec4 color;
-  void main() {color = vec4(vec3(.91,.92,.90),texture(atlas,texcoord).a * ink);}`;
+  void main() {
+    vec4 glyph = texture(atlas, texcoord);
+    color = vec4(glyph.rgb, glyph.a * ink);
+  }`;
 
   function makeAtlas() {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 512;
     const ctx = canvas.getContext('2d');
     ctx.font = '400 46px "SFMono-Regular", Menlo, Consolas, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const colors = document.documentElement.style;
+    const paper = colors.getPropertyValue('--home-paper').trim();
+    const pixel = colors.getPropertyValue('--home-pixel').trim();
     for (let i = 0; i < chars.length; i++) {
       const x = (i % 8 + .5) * 64, y = (Math.floor(i / 8) + .5) * 64;
-      if (chars[i] === '.') {ctx.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);}
-      else ctx.fillText(chars[i], x, y + 2);
+      if (chars[i] === '.') {ctx.fillStyle = pixel; ctx.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);}
+      else {ctx.fillStyle = paper; ctx.fillText(chars[i], x, y + 2);}
     }
     return canvas;
   }

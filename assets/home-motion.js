@@ -8,7 +8,7 @@ window.SongDongPage.register('home-motion', async scope => {
   const panels = [...document.querySelectorAll('[data-home-motion]')].map(element => {
     const renderer = element.dataset.homeMotion === 'top' ? window.SongDongTop : window.SongDongBottom;
     const canvas = element.querySelector('canvas');
-    const ctx = canvas.getContext('2d', {alpha: element.dataset.homeMotion === 'bottom'});
+    const ctx = canvas.getContext('2d');
     return {element, renderer, canvas, ctx, pixelWidth: 0, pixelHeight: 0, visible: true};
   }).filter(p => p.renderer && p.ctx);
   if (!panels.length) return;

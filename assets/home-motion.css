@@ -1,17 +1,30 @@
-/* Keep the original media widths, intrinsic ratios and inline placement. */
-.home-animation{background:#000;container-type:inline-size;overflow:hidden}
-.home-animation canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);background:#000}
+/* The two canvases share the same printed surface as the space around them. */
+.home-page > .backdrop {
+  background-color: var(--home-ground);
+  background-blend-mode: screen;
+}
+.home-page > .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 40%;
+  background: linear-gradient(90deg, transparent, var(--home-pixel) 13%);
+  -webkit-mask: url("media/home-dot-mask.png") repeat;
+  mask: url("media/home-dot-mask.png") repeat;
+}
+.home-page:has(.home-stage.is-reading) > .backdrop::after { opacity: .25; }
+.home-animation{background:transparent;container-type:inline-size;overflow:hidden}
+.home-animation canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);background:transparent}
 .home-animation [data-text-field]{position:absolute;inset:0;pointer-events:none}
 .home-animation[data-home-motion="bottom"]>canvas:not([data-text-field]){position:relative;background:transparent}
-.home-motion-fallback{position:absolute;inset:0;margin:0;color:#fff;overflow:hidden;pointer-events:none;font-feature-settings:normal;letter-spacing:normal}
+.home-motion-fallback{position:absolute;inset:0;margin:0;color:var(--home-ink);overflow:hidden;pointer-events:none;font-feature-settings:normal;letter-spacing:normal}
 .home-animation.motion-ready .home-motion-fallback{clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 .home-motion-fallback--top{display:flex;align-items:center;justify-content:center;white-space:nowrap;font:2.2cqw/1 monospace;letter-spacing:.035cqw}
 .home-motion-fallback--bottom{text-align:left;font:700 5.04cqw/1.122 Arial,Helvetica,sans-serif;padding:0 1.3cqw}
 .home-motion-fallback--bottom span{display:block;white-space:nowrap;font:inherit;letter-spacing:inherit}
-.home-motion-toggle{position:absolute;right:9px;bottom:8px;min-height:28px;padding:6px 9px;border:1px solid #555;background:rgba(0,0,0,.82);color:#ddd;font:11px/1.1 Arial,Helvetica,sans-serif;opacity:0;z-index:1;cursor:pointer;transition:opacity .22s ease,border-color .22s ease,color .22s ease}
+.home-motion-toggle{position:absolute;right:9px;bottom:8px;min-height:28px;padding:6px 9px;border:1px solid transparent;background:var(--home-ground);color:var(--home-ink);font:11px/1.1 Arial,Helvetica,sans-serif;opacity:0;z-index:1;cursor:pointer;transition:opacity .22s ease,border-color .22s ease,color .22s ease}
 .home-animation:hover .home-motion-toggle,.home-motion-toggle:focus-visible{opacity:1}
-.home-motion-toggle:hover{border-color:#999;color:#fff}
-.home-motion-toggle:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.home-motion-toggle:hover{border-color:var(--home-paper);color:white}
+.home-motion-toggle:focus-visible{outline:1px solid var(--home-ink);outline-offset:3px}
 .home-motion-toggle[hidden]{display:none}
 @media(hover:none){.home-motion-toggle{opacity:.65;min-height:36px}}
 @media(prefers-reduced-motion:reduce){.home-motion-toggle{transition:none}}
@@ -19,11 +32,13 @@
 /* The opening composition fits both axes of the right-hand viewport. */
 main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 .home-page>.page-layout{height:100%;min-height:0}
-.home-page .page-content{height:100%;min-height:0;padding:1.5rem!important}
+.home-page .page-content{height:100%;min-height:0;padding:2.16vh!important}
 .home-page bodycopy{height:100%;min-height:0;display:grid;place-items:center;container-type:size}
 .home-page .home-stage{display:flex;flex-direction:column;width:min(91.5cqw,calc(100cqh * var(--home-stage-ratio)));min-width:0;line-height:0}
 .home-page .home-stage>.home-animation{display:block;width:100%;flex:none;margin:0}
 @media(max-width:800px){
+  main .home-page > .backdrop { background: var(--home-ground) !important; }
+  .home-page > .backdrop::after { inset-inline-start: 0; background: var(--home-pixel); }
   main .home-page.page{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
   .home-page .page-content{padding:15px!important;padding-bottom:max(15px,env(safe-area-inset-bottom))!important}
 }
@@ -34,7 +49,7 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
   padding-inline: 10px;
   opacity: 1;
   border-color: transparent;
-  color: #e7e7e7;
+  color: var(--home-ink);
   text-decoration: underline;
   text-underline-offset: .25em;
 }
@@ -62,12 +77,12 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 }
 .home-stage.is-reading .home-motion-fallback--top {
   margin: 0 0 .9em;
-  color: #c8c8c8;
+  color: var(--home-ink);
   text-align: left;
   font: 500 clamp(14px, 2.65cqw, 17px)/1.4 "Archivo Study", Arial, sans-serif;
 }
 .home-stage.is-reading .home-motion-fallback--bottom {
-  color: #fff;
+  color: var(--home-ink);
   font: 400 clamp(17px, 4.05cqw, 25px)/1.44 "Archivo Study", Arial, sans-serif;
   letter-spacing: -.015em;
 }

@@ -12,7 +12,8 @@
 .site-nav .page-content{padding:clamp(27px,2.75vw,43px)!important}
 .site-nav bodycopy{color:var(--atelier-carbon)}
 .site-nav bodycopy>h1:first-child{
-  font-size:clamp(34px,2.8vw,43px)!important;
+  --font-size:3.4rem;
+  font-size:var(--font-size)!important;
   line-height:1.16!important;
   letter-spacing:normal;
   margin:0 0 18px;
@@ -28,7 +29,7 @@
 .site-nav bodycopy>br{display:none}
 .site-nav bodycopy>.big-title{
   display:block;margin:25px 0 7px;
-  font-size:1.8rem!important;line-height:1.2!important;
+  font-size:2.1rem!important;line-height:1.2!important;
   font-weight:700;letter-spacing:0;color:var(--atelier-carbon)!important;
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em;
 }
@@ -65,19 +66,21 @@
   font-size:inherit!important;line-height:inherit!important;
 }
 
-/* Project images follow the column; running text has a separate reading measure. */
+/* Project text and images share the column edges. The image sizes attributes
+   include the same two desktop insets, independently of the type scale. */
+main .project-page{--project-inset:20px}
 main .project-page:not(.about-page):not(.contact-page):not(.not-found) .page-content{
-  padding:1.5rem!important;
+  padding:var(--project-inset)!important;
 }
 main .project-page:not(.about-page):not(.contact-page):not(.not-found) bodycopy{
-  --font-size:1.4rem;
-  font-size:calc(var(--font-size) * var(--font-scale,1));line-height:1.2;
+  --font-size:1.6rem;
+  font-size:var(--font-size);line-height:1.5;
   color:rgba(0,0,0,.75);
 }
 main .project-page [data-project-title]{
-  --font-size:2.8rem;
-  font-size:calc(var(--font-size) * var(--font-scale,1))!important;
-  line-height:1!important;
+  --font-size:3rem;
+  font-size:var(--font-size)!important;
+  line-height:1.1!important;
   letter-spacing:0;
   font-weight:400;
   color:rgba(0,0,0,.85);
@@ -85,15 +88,17 @@ main .project-page [data-project-title]{
   overflow-wrap:normal;
 }
 main .project-page .copy{
-  --font-size:15px;
-  font-size:calc(var(--font-size) * var(--font-scale,1))!important;
-  line-height:1.55!important;
+  --font-size:1.6rem;
+  font-size:var(--font-size)!important;
+  line-height:1.5!important;
   letter-spacing:0;
   color:#555;
+  text-align:justify;
+  text-align-last:start;
+  text-justify:inter-word;
 }
-main .project-page .copy:not(:has(media-item,gallery-grid,gallery-justify,gallery-slideshow,img,video,iframe,figure,svg,canvas,column-set,table)){
-  display:block;max-width:72ch;
-}
+main .project-page .copy [data-section]{font-size:1.8rem}
+main .project-page .copy :is([data-section],figcaption,.caption,.project-caption){text-align:start}
 main .project-page .copy :is(b,strong){color:inherit}
 main .project-page:not(.about-page):not(.contact-page) bodycopy :is(media-item,gallery-grid,gallery-justify,gallery-slideshow){
   margin-top:0;margin-bottom:0;
@@ -105,6 +110,7 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 }
 
 /* Secondary pages share the same restrained reading color. */
+.not-found bodycopy{--font-size:1.6rem;font-size:var(--font-size)}
 .about-sheet{color:var(--atelier-carbon)}
 .about-sheet .cv-section h2{color:var(--atelier-secondary)}
 .about-sheet .cv-entry h3{color:var(--atelier-carbon)}
@@ -117,30 +123,14 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 .contact-sheet .contact-send{border-radius:3px}
 
 @media(max-width:800px){
+  main .project-page .copy{ -webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3; }
+  main .project-page .copy :is(a,[data-section],figcaption,.caption,.project-caption){ -webkit-hyphens:manual;hyphens:manual; }
   .site-nav .page-content{padding:24px 24px 46px!important}
   .site-nav bodycopy>h1:first-child,.site-nav bodycopy>h1:first-child+hr{display:none}
   .site-nav bodycopy>h1:first-child+hr+span{display:block;margin:3px 0 26px}
-  .site-nav bodycopy>.big-title{font-size:21px!important;margin-top:25px}
+  .site-nav bodycopy>.big-title{margin-top:25px}
   .site-nav .project-link{width:100%;font-size:17px!important;line-height:1.42!important}
   .site-nav bodycopy>ul>li{padding:3px 0}
-  main .project-page:not(.about-page):not(.contact-page):not(.not-found) .page-content{
-    padding:20px!important;
-  }
-  main .project-page [data-project-title]{
-    font-size:28px!important;
-    line-height:1.08!important;
-    margin-bottom:0;
-  }
-  main .project-page:not(.about-page):not(.contact-page):not(.not-found) bodycopy{
-    --font-size:16px;font-size:16px;line-height:1.4;
-  }
-  main .project-page .copy{
-    --font-size:16px;font-size:16px!important;
-    line-height:1.5!important;
-  }
-  main .project-page .copy:not(:has(media-item,gallery-grid,gallery-justify,gallery-slideshow)){
-    max-width:none;
-  }
 }
 @media(prefers-reduced-motion:reduce){
   .site-nav .project-link{scroll-behavior:auto}
