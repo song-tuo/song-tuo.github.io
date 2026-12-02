@@ -47,6 +47,7 @@
 }
 .site-nav bodycopy>ul>li :is(span,a){line-height:1.35!important}
 .site-nav .project-link{
+  display:inline;
   font-size:17px!important;line-height:1.35!important;
   letter-spacing:-.017em;
 }
@@ -129,8 +130,12 @@ main .project-page media-item:is([data-film],:has(>iframe)){
   .site-nav bodycopy>h1:first-child,.site-nav bodycopy>h1:first-child+hr{display:none}
   .site-nav bodycopy>h1:first-child+hr+span{display:block;margin:3px 0 26px}
   .site-nav bodycopy>.big-title{margin-top:25px}
-  .site-nav .project-link{width:100%;font-size:17px!important;line-height:1.42!important}
-  .site-nav bodycopy>ul>li{padding:3px 0}
+  .site-nav .project-link{line-height:1.42!important}
+}
+@media(max-width:800px),(pointer:coarse){
+  /* The row supplies spacing; each wrapped line of the link hugs its text. */
+  .site-nav bodycopy>ul>li{box-sizing:content-box;min-height:44px;align-content:center}
+  .site-nav .project-link{padding-block:12px}
 }
 @media(prefers-reduced-motion:reduce){
   .site-nav .project-link{scroll-behavior:auto}

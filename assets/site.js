@@ -77,6 +77,32 @@
   const scrollKey = () => `songdong:nav-scroll:${homePath}:${mobile.matches ? 'mobile' : 'desktop'}`;
   const rememberNav = () => { try { sessionStorage.setItem(scrollKey(),String(nav?.scrollTop || 0)); } catch (_) {} };
   const restoreNav = () => { try { if (nav) nav.scrollTop = Number(sessionStorage.getItem(scrollKey())) || 0; } catch (_) {} };
+  // A touch browser can move a synthesized click onto a nearby link. Check
+  // where the finger actually lifted, including the shorter line of a title.
+  function projectAtPoint(x,y) {
+    const link = document.elementFromPoint(x,y)?.closest('a.project-link');
+    if (!link) return null;
+    const lines = Array.from(link.querySelector('.nav-title').getClientRects());
+    if (lines.length < 2) return link;
+    const distance = rect => Math.abs(y - (rect.top + rect.bottom) / 2);
+    const line = lines.reduce((a,b) => distance(a) <= distance(b) ? a : b);
+    return x >= line.left && x <= line.right ? link : null;
+  }
+  let touchedProject;
+  nav?.addEventListener('pointerup',event => {
+    touchedProject = event.isPrimary && event.pointerType === 'touch'
+      ? projectAtPoint(event.clientX,event.clientY) : undefined;
+  },{passive:true});
+  nav?.addEventListener('click',event => {
+    const touched = touchedProject;
+    touchedProject = undefined;
+    if (touched === undefined || event.detail === 0) return;
+    const link = eventElement(event.target)?.closest('a.project-link');
+    if (link && link !== touched) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  },true);
   document.querySelectorAll('.site-nav a').forEach(link => {
     if (link.closest('li')) {
       if (!link.querySelector(':scope > .nav-title')) {
