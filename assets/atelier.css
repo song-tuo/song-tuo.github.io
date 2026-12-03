@@ -253,6 +253,15 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 .site-nav .personal-links .nav-about {
   text-decoration:none;
 }
+.site-nav .tuotuo-about {
+  display:inline-block;position:relative;vertical-align:middle;
+  color:inherit;font:inherit!important;line-height:20px!important;
+  letter-spacing:inherit;white-space:nowrap;text-decoration:none;
+}
+.site-nav .tuotuo-about:focus-visible {outline:1px solid currentColor;outline-offset:4px}
+@media(pointer:coarse){
+  .site-nav .tuotuo-about::before {content:"";position:absolute;inset:-12px 0}
+}
 @media(max-width:800px){
   .site-nav .personal-links a{display:inline-flex;align-items:center;min-height:44px}
 }

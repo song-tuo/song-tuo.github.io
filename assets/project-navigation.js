@@ -162,7 +162,7 @@
   resolveContent(nav,displayedURL);
   const mobileHeader=document.querySelector('.mobile-header');
   if(mobileHeader) resolveContent(mobileHeader,displayedURL);
-  const pagePaths=new Set([...nav.querySelectorAll('.project-link,.personal-links a')].map(link=>path(link.href)));
+  const pagePaths=new Set([...nav.querySelectorAll('.project-link,a[data-personal-link]')].map(link=>path(link.href)));
   // The homepage renderer ships with the home document. When this session
   // started there, Back and Cancel can remount it without replacing the index.
   if(document.querySelector('main .home-page')) pagePaths.add(path(displayedURL));
@@ -292,7 +292,7 @@
   const canWarm=()=>!document.hidden && !connection?.saveData &&
     !/^(slow-2g|2g|3g)$/.test(connection?.effectiveType || '') &&
     !(connection?.downlink>0 && connection.downlink<1.5) && !(connection?.rtt>500);
-  const routeLink=target=>target?.closest?.('.site-nav a.project-link,.site-nav .personal-links a,.project-neighbors a[href],a[data-contact-back]');
+  const routeLink=target=>target?.closest?.('.site-nav a.project-link,.site-nav a[data-personal-link],.project-neighbors a[href],a[data-contact-back]');
   function clearIntent() {clearTimeout(intentTimer);intentTimer=0;intentLink=null;}
   function warm(link) {
     if(!canWarm()) return;
@@ -427,7 +427,7 @@
       e.preventDefault();clearIntent();navigateWithinPage(url,{keyboard:e.detail===0});
     } else if(routeLink(link) && canRoute(url)) {
       e.preventDefault();clearIntent();
-      if(link.closest('.personal-links') && path(url.href)===path(displayedURL)) {
+      if(link.hasAttribute('data-personal-link') && path(url.href)===path(displayedURL)) {
         // The current page may carry a preview revision in its query string.
         // Reselecting its directory entry keeps the live player or draft.
         navigateWithinPage(new URL(displayedURL),{keyboard:e.detail===0,keepPosition:true});
