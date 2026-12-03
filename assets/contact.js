@@ -1,16 +1,17 @@
 /* Compose locally; the visitor chooses a mail app or copies the draft. */
-(() => {
+window.SongDongPage.register('contact', scope => {
   'use strict';
-  const form = document.querySelector('[data-contact-form]');
+  const page = document.querySelector('main .contact-page');
+  const form = page?.querySelector('[data-contact-form]');
   if (!form) return;
   const recipient = form.dataset.recipient;
   const from = form.querySelector('[name="from"]');
   const message = form.querySelector('[name="message"]');
-  const status = document.querySelector('[data-contact-status]');
-  const copyAddress = document.querySelector('[data-copy-email]');
-  const copyDraft = document.querySelector('[data-copy-draft]');
-  const manualAddress = document.querySelector('[data-copy-fallback]');
-  const manualDraft = document.querySelector('[data-draft-fallback]');
+  const status = page.querySelector('[data-contact-status]');
+  const copyAddress = page.querySelector('[data-copy-email]');
+  const copyDraft = page.querySelector('[data-copy-draft]');
+  const manualAddress = page.querySelector('[data-copy-fallback]');
+  const manualDraft = page.querySelector('[data-draft-fallback]');
   const subject = 'Message from your portfolio';
   const body = () => message.value.trim().replace(/\r?\n/g,'\r\n') + '\r\n\r\nReply to: ' + from.value.trim();
   const draftText = () => 'To: ' + recipient + '\r\nSubject: ' + subject + '\r\n\r\n' + body();
@@ -44,13 +45,13 @@
       sessionStorage.setItem(storageKey, JSON.stringify({entry, from:from.value, message:message.value}));
     } catch (_) {} // A browser that disables session storage can still compose.
   }
-  window.addEventListener('pageshow', event => {
+  scope.listen(window, 'pageshow', event => {
     if (event.persisted && discarded) {form.reset(); copyDraft.hidden=true; manualDraft.hidden=true; manualAddress.hidden=true; status.textContent='';}
     discarded = false;
     updateDraft();
   });
-  const backLinks = document.querySelectorAll('[data-contact-back]');
-  for (const link of backLinks) link.addEventListener('click', event => {
+  const backLinks = page.querySelectorAll('[data-contact-back]');
+  for (const link of backLinks) scope.listen(link, 'click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     discarded = true;
     save();
@@ -65,8 +66,8 @@
     copyDraft.hidden = true; manualDraft.hidden = true; manualAddress.hidden = true;
     status.textContent = '';
   };
-  form.addEventListener('input', () => {discarded=false; updateDraft(); save(); clearFeedback();});
-  form.addEventListener('submit', event => {
+  scope.listen(form, 'input', () => {discarded=false; updateDraft(); save(); clearFeedback();});
+  scope.listen(form, 'submit', event => {
     event.preventDefault();
     updateDraft();
     if (!form.reportValidity()) return;
@@ -77,6 +78,11 @@
   });
 
   const resetTimers = new WeakMap();
+  scope.cleanup(() => {
+    ++revision;
+    clearTimeout(resetTimers.get(copyAddress));
+    clearTimeout(resetTimers.get(copyDraft));
+  });
   async function copy(button, text, fallback, label) {
     if (button.getAttribute('aria-busy') === 'true') return;
     clearTimeout(resetTimers.get(button));
@@ -101,22 +107,26 @@
       field.value = text; field.focus(); field.select();
       status.textContent = 'Automatic copy was unavailable. The ' + label + ' is selected for manual copying.';
     } finally {
-      button.removeAttribute('aria-disabled');
-      button.removeAttribute('aria-busy');
-      button.textContent = copied ? 'Copied' : original;
-      if (copied) resetTimers.set(button, setTimeout(() => {button.textContent = original;}, 1800));
+      if (scope.active) {
+        button.removeAttribute('aria-disabled');
+        button.removeAttribute('aria-busy');
+        button.textContent = copied ? 'Copied' : original;
+        if (copied) resetTimers.set(button, setTimeout(() => {button.textContent = original;}, 1800));
+      }
     }
   }
   copyAddress.hidden = false;
-  copyAddress.addEventListener('click', () => copy(copyAddress,recipient,manualAddress,'email address'));
-  copyDraft.addEventListener('click', () => copy(copyDraft,draftText(),manualDraft,'email draft'));
-  try {
-    const previous = new URL(document.referrer);
-    if (previous.origin === location.origin && previous.pathname !== location.pathname &&
-        !/\/contact\/(?:index\.html)?$/.test(previous.pathname)) {
-      backLinks.forEach(link => {link.href = previous.href;});
-    }
-  } catch (_) {}
+  scope.listen(copyAddress, 'click', () => copy(copyAddress,recipient,manualAddress,'email address'));
+  scope.listen(copyDraft, 'click', () => copy(copyDraft,draftText(),manualDraft,'email draft'));
+  const source = history.state?.contactReturnURL || document.referrer;
+  if (source) {
+    try {
+      const previous = new URL(source, location.href);
+      if (previous.origin === location.origin && !/\/contact(?:\/index\.html|\/)?$/.test(previous.pathname)) {
+        backLinks.forEach(link => {link.href = previous.href;});
+      }
+    } catch (_) {} // A direct visit uses the home links in the HTML.
+  }
   updateDraft();
   form.hidden = false;
-})();
+});

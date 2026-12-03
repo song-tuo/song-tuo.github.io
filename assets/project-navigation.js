@@ -1,8 +1,88 @@
-/* Keep the index and its particle surface alive while replacing project content. */
+/* The home artwork extends behind the desktop index. Fade the paper under the type. */
+(() => {
+  'use strict';
+  const desktop = matchMedia('(min-width:801px)');
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const personal = '.contact-page,.about-page';
+  let layer, fade;
+
+  function clear() {
+    if (fade) {
+      fade.onfinish = null;
+      fade.cancel();
+    }
+    layer?.remove();
+    layer = fade = null;
+  }
+
+  function copyPaint(element, style) {
+    // Resolve gradients, grain scale, blend and mask from the mounted page,
+    // including the reading-mode shade and the actual source image URL.
+    for (const prop of ['background-color','background-image','background-size',
+      'background-position','background-repeat','background-blend-mode',
+      'mask-image','mask-size','mask-position','mask-repeat','opacity']) {
+      element.style.setProperty(prop, style.getPropertyValue(prop));
+    }
+  }
+
+  function captureBackdrop(container, backdrop, indexRect) {
+    const rect = backdrop.getBoundingClientRect();
+    const painting = document.createElement('div');
+    Object.assign(painting.style, {
+      position:'absolute', left:rect.left-indexRect.left+'px', top:rect.top-indexRect.top+'px',
+      width:rect.width+'px', height:rect.height+'px'
+    });
+    copyPaint(painting, getComputedStyle(backdrop));
+    for (const pseudo of ['::before','::after']) {
+      const style = getComputedStyle(backdrop, pseudo);
+      if (style.content === 'none' || style.content === 'normal') continue;
+      const ink = document.createElement('div');
+      Object.assign(ink.style, {position:'absolute', inset:style.inset});
+      copyPaint(ink, style);
+      painting.append(ink);
+    }
+    container.append(painting);
+  }
+
+  function transition(oldMain, newMain) {
+    if (!desktop.matches || reduced.matches || !Element.prototype.animate) return;
+    const backdrop = oldMain.querySelector('.home-page > .backdrop');
+    const leavingHome = backdrop && newMain.querySelector(personal);
+    const enteringHome = oldMain.querySelector(personal) && newMain.querySelector('.home-page');
+    if (!leavingHome && !enteringHome) return;
+    const nav = document.querySelector('.site-nav');
+    const rect = nav.getBoundingClientRect();
+    // Reversing an unfinished transition starts with the colour on screen.
+    const opacity = layer ? 1 - Number(getComputedStyle(layer).opacity) : 1;
+    clear();
+    layer = document.createElement('div');
+    layer.setAttribute('aria-hidden','true');
+    layer.className = 'sidebar-surface-transition';
+    Object.assign(layer.style, {
+      position:'fixed', pointerEvents:'none', overflow:'hidden', isolation:'isolate',
+      zIndex:String(Number(getComputedStyle(nav).zIndex)-1), left:rect.left+'px',
+      top:rect.top+'px', width:rect.width+'px', height:rect.height+'px',
+      opacity:String(opacity), backgroundColor:getComputedStyle(document.body).backgroundColor
+    });
+    if (leavingHome) captureBackdrop(layer, backdrop, rect);
+    document.body.append(layer);
+    fade = layer.animate([{opacity}, {opacity:0}], {
+      duration:190, easing:'ease-in-out', fill:'both'
+    });
+    fade.onfinish = clear;
+  }
+
+  desktop.addEventListener('change', clear);
+  reduced.addEventListener('change', clear);
+  window.SongDongSidebarSurface = {transition};
+})();
+
+/* Keep the directory mounted while replacing the page beside it. */
 (() => {
   'use strict';
   const nav=document.querySelector('.site-nav'), root=document.documentElement;
-  if(!nav || !window.SongDongPage || !document.querySelector('main .home-page, main [data-project-title]')) return;
+  const pageSelector='.home-page,[data-project-title],.contact-page,.about-page';
+  if(!nav || !window.SongDongPage || !document.querySelector('main')?.querySelector(pageSelector)) return;
   const path=value=>{
     let pathname=new URL(value,location.href).pathname;
     // Hosting may encode punctuation in redirects (Sugar's commas become %2C).
@@ -50,9 +130,10 @@
     // Mount the live region first so assistive technology can hear the change.
     requestAnimationFrame(()=>{
       if(!box.isConnected) return;
+      const item=link.matches('.project-link,.project-neighbors a')?'project':'page';
       message.textContent=retry?(navigator.onLine===false
-        ? 'You’re offline. Reconnect to open this project.'
-        : 'This project couldn’t load.'):'Opening project…';
+        ? `You’re offline. Reconnect to open this ${item}.`
+        : `This ${item} couldn’t load.`):`Opening ${item}…`;
     });
   }
   function cancelNavigation(reason) {
@@ -81,8 +162,11 @@
   resolveContent(nav,displayedURL);
   const mobileHeader=document.querySelector('.mobile-header');
   if(mobileHeader) resolveContent(mobileHeader,displayedURL);
-  const projectPaths=new Set([...nav.querySelectorAll('.project-link')].map(link=>path(link.href)));
-  const projectURL=url=>url.origin===location.origin && projectPaths.has(path(url.href));
+  const pagePaths=new Set([...nav.querySelectorAll('.project-link,.personal-links a')].map(link=>path(link.href)));
+  // The homepage renderer ships with the home document. When this session
+  // started there, Back and Cancel can remount it without replacing the index.
+  if(document.querySelector('main .home-page')) pagePaths.add(path(displayedURL));
+  const canRoute=url=>url.origin===location.origin && pagePaths.has(path(url.href));
   const sameDocument=(url,previous=displayedURL)=>{
     const current=new URL(previous);
     return url.origin===current.origin && path(url.href)===path(current.href) && url.search===current.search;
@@ -133,7 +217,7 @@
     if(scrollFrame) return;
     scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;rememberScroll();});
   },{passive:true});
-  function navigateWithinPage(url,{pop=false,state=null,keyboard=false}={}) {
+  function navigateWithinPage(url,{pop=false,state=null,keyboard=false,keepPosition=false}={}) {
     // Fragment history belongs to the current document: keep its media and
     // reading controls mounted instead of fetching/replacing the project.
     const version=++revision;controller?.abort();controller=null;
@@ -146,7 +230,7 @@
     committing=true;
     if(!pop && location.href!==url.href) history.pushState({},'',url.href);
     displayedURL=url.href;
-    const position=pop?savedScroll(url,state):null;
+    const position=pop?savedScroll(url,state):keepPosition?scrollY:null;
     const restore=()=>{
       if(version!==revision || location.href!==url.href) return;
       scrollToLocation(url,position);
@@ -155,6 +239,10 @@
         try {id=decodeURIComponent(id);} catch (_) {}
         const target=document.getElementById(id);
         if(target) {if(!target.hasAttribute('tabindex')) target.tabIndex=-1;target.focus({preventScroll:true});}
+      } else if(keyboard && keepPosition) {
+        const main=document.querySelector('main');
+        const heading=main.querySelector('h1') || main;
+        heading.tabIndex=-1;heading.focus({preventScroll:true});
       }
       committing=false;
       rememberScroll();
@@ -169,7 +257,7 @@
     const requestURL=new URL(url.href);requestURL.hash='';
     const response=await fetch(requestURL.href,{signal,credentials:'same-origin',headers:{Accept:'text/html'}});
     if(response.status===408 || response.status===429 || response.status>=500) throw new Error('Temporary project load failure');
-    if(!response.ok || !response.headers.get('content-type')?.includes('text/html') || !projectURL(new URL(response.url)) || path(response.url)!==path(url.href)) throw new NativePageRequired('Project response unavailable');
+    if(!response.ok || !response.headers.get('content-type')?.includes('text/html') || !canRoute(new URL(response.url)) || path(response.url)!==path(url.href)) throw new NativePageRequired('Page response unavailable');
     const html=await response.text();
     if(signal.aborted) throw new DOMException('Aborted','AbortError');
     const record={html,base:response.url},key=documentKey(url);
@@ -204,19 +292,19 @@
   const canWarm=()=>!document.hidden && !connection?.saveData &&
     !/^(slow-2g|2g|3g)$/.test(connection?.effectiveType || '') &&
     !(connection?.downlink>0 && connection.downlink<1.5) && !(connection?.rtt>500);
-  const projectLink=target=>target?.closest?.('.site-nav a.project-link,.project-neighbors a[href]');
+  const routeLink=target=>target?.closest?.('.site-nav a.project-link,.site-nav .personal-links a,.project-neighbors a[href],a[data-contact-back]');
   function clearIntent() {clearTimeout(intentTimer);intentTimer=0;intentLink=null;}
   function warm(link) {
     if(!canWarm()) return;
     const url=new URL(link.href,location.href),key=documentKey(url);
-    if(!projectURL(url) || sameDocument(url) || cache.has(key) || warming.has(key) || warming.size>=warmLimit) return;
+    if(!canRoute(url) || sameDocument(url) || cache.has(key) || warming.has(key) || warming.size>=warmLimit) return;
     const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),5000);
     const promise=fetchDocument(url,abort.signal).finally(()=>{clearTimeout(deadline);warming.delete(key);});
     warming.set(key,{promise,abort});promise.catch(()=>{});
   }
   function queueIntent(event) {
     if(event.type==='pointerover' && event.pointerType==='touch') return;
-    const link=projectLink(event.target);
+    const link=routeLink(event.target);
     if(!link || link===intentLink || !canWarm()) return;
     clearIntent();intentLink=link;
     // Passing across the index should not fetch every project. Warm only a
@@ -232,11 +320,11 @@
     particles?.navigationScroll();
     const inIndex=!!link && nav.contains(link);
     waitingInMenu=inIndex && nav.classList.contains('menu-open');
-    for(const old of nav.querySelectorAll('.project-link.is-opening')) {
+    for(const old of nav.querySelectorAll('a.is-opening')) {
       if(old!==link) old.classList.remove('is-opening');
     }
     if(inIndex) link.classList.add('is-opening');
-    const animated=inIndex ? particles?.start(link,keyboard) : (particles?.cancel(),false);
+    const animated=inIndex && link.matches('.project-link') ? particles?.start(link,keyboard) : (particles?.cancel(),false);
     pendingNavigation=url.href;event('navigationstart',url.href);
     if(!pop) rememberScroll();
     setBusy(link || nav);
@@ -250,28 +338,33 @@
       fetching=false;waitingInMenu=false;clearNotice();
       const parsed=new DOMParser().parseFromString(html,'text/html');
       const next=parsed.querySelector('main'), pageStyle=parsed.querySelector('head > style[data-page-style]');
-      if(!next?.querySelector('[data-project-title]') || !pageStyle || !parsed.querySelector('.site-nav')) throw new Error('Invalid project document');
+      if(!next?.querySelector(pageSelector) || !pageStyle || !parsed.querySelector('.site-nav')) throw new Error('Invalid portfolio page');
       resolveContent(next,base);
       const main=document.importNode(next,true);
       main.querySelectorAll('script').forEach(script=>script.remove());
       const style=document.querySelector('head > style[data-page-style]');
       if(!style) throw new Error('Missing page styles');
       committing=true;
+      const outgoing=document.querySelector('main');
+      window.SongDongSidebarSurface?.transition(outgoing,main);
       particles?.navigationScroll();
       window.SongDongNavigationUI?.closeMenu();
       window.SongDongPage.unmount();
-      root.classList.add('title-flight-navigation');
+      root.classList.toggle('title-flight-navigation',!!main.querySelector('[data-project-title]'));
       if(animated && particles.debug.active) root.classList.add('title-flight-pending');
       style.textContent=pageStyle.textContent;
       document.body.className=parsed.body.className;
-      document.querySelector('main').replaceWith(main);
+      outgoing.replaceWith(main);
       document.title=parsed.title;
       for(const selector of ['meta[name="description"]','link[rel="canonical"]']) {
         const source=parsed.querySelector(selector), target=document.querySelector(selector);
         if(source && target) target.setAttribute(source.tagName==='META'?'content':'href',source.getAttribute(source.tagName==='META'?'content':'href'));
       }
-      const state={...(history.state && typeof history.state==='object'?history.state:{}),__songdongProject:{url:url.href,scrollY:restoreY??0}};
-      if(!pop) history[path(displayedURL)===path(url.href)?'replaceState':'pushState'](state,'',url.href);
+      if(!pop) {
+        const state={__songdongProject:{url:url.href,scrollY:restoreY??0}};
+        if(main.querySelector('.contact-page')) state.contactReturnURL=displayedURL;
+        history[path(displayedURL)===path(url.href)?'replaceState':'pushState'](state,'',url.href);
+      }
       displayedURL=url.href;
       scrollToLocation(url,restoreY);
       window.SongDongNavigationUI?.sync(url.href);
@@ -283,7 +376,10 @@
       event('navigationcommit',url.href);
       // Keyboard navigation must reach the new content even when particle
       // preparation is skipped, interrupted, or cannot produce a title mask.
-      if(keyboard) {const heading=main.querySelector('[data-project-title]');heading.tabIndex=-1;heading.focus({preventScroll:true});}
+      if(keyboard) {
+        const heading=main.querySelector('[data-project-title],h1') || main;
+        heading.tabIndex=-1;heading.focus({preventScroll:true});
+      }
       if(animated) await particles.arrive();
       if(version!==revision) return;
       pendingNavigation=null;
@@ -329,17 +425,21 @@
     const url=new URL(link.href,location.href);
     if(sameDocument(url) && url.hash) {
       e.preventDefault();clearIntent();navigateWithinPage(url,{keyboard:e.detail===0});
-    } else if(projectLink(link) && projectURL(url)) {
+    } else if(routeLink(link) && canRoute(url)) {
       e.preventDefault();clearIntent();
-      // Footer links keep this document and its index just like project links.
-      // Only an actual index click owns the existing left-to-title particles.
+      if(link.closest('.personal-links') && path(url.href)===path(displayedURL)) {
+        // The current page may carry a preview revision in its query string.
+        // Reselecting its directory entry keeps the live player or draft.
+        navigateWithinPage(new URL(displayedURL),{keyboard:e.detail===0,keepPosition:true});
+        return;
+      }
       navigate(url,{link,keyboard:e.detail===0});
     }
   });
   addEventListener('popstate',e=>{
     const url=new URL(location.href);
     if(sameDocument(url)) navigateWithinPage(url,{pop:true,state:e.state});
-    else if(projectURL(url)) navigate(url,{pop:true,restoreY:savedScroll(url,e.state)});
+    else if(canRoute(url)) navigate(url,{pop:true,restoreY:savedScroll(url,e.state)});
     else {
       ++revision;controller?.abort();waitingInMenu=false;clearNotice();cancelNavigation('document-navigation');
       window.SongDongTitleParticles?.cancel();history.scrollRestoration='auto';
