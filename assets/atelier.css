@@ -258,6 +258,7 @@ main .project-page media-item:is([data-film],:has(>iframe)){
   color:inherit;font:inherit!important;line-height:20px!important;
   letter-spacing:inherit;white-space:nowrap;text-decoration:none;
 }
+.site-nav .tuotuo-about.active {color:inherit}
 .site-nav .tuotuo-about:focus-visible {outline:1px solid currentColor;outline-offset:4px}
 @media(pointer:coarse){
   .site-nav .tuotuo-about::before {content:"";position:absolute;inset:-12px 0}
