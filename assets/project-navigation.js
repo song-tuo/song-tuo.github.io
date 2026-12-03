@@ -95,7 +95,8 @@
   const cacheLimit=6, warmLimit=2;
   let intentTimer=0,intentLink=null;
   const documentKey=url=>`${url.origin}${path(url.href)}${url.search}`;
-  let revision=0, controller=null, displayedURL=location.href, scrollFrame=0, committing=false, pendingNavigation=null;
+  let revision=0, controller=null, displayedURL=location.href, committing=false, pendingNavigation=null;
+  let scrollTimer=0, lastScrollWrite=-Infinity;
   let notice=null, noticeTimer=0, waitingInMenu=false, busyTarget=null;
   function setBusy(target) {
     busyTarget?.removeAttribute('aria-busy');
@@ -186,7 +187,15 @@
   function rememberScroll() {
     if(committing || location.href!==displayedURL) return;
     const state=history.state && typeof history.state==='object' ? history.state : {};
-    history.replaceState({...state,__songdongProject:{url:displayedURL,scrollY}},'',displayedURL);
+    if(state.__songdongProject?.url===displayedURL && state.__songdongProject.scrollY===scrollY) return;
+    lastScrollWrite=performance.now();
+    try {
+      history.replaceState({...state,__songdongProject:{url:displayedURL,scrollY}},'',displayedURL);
+    } catch(error) {
+      // WebKit rate-limits History writes. A scroll checkpoint is optional;
+      // the reader's explicit navigation must still get a chance to proceed.
+      if(error.name!=='SecurityError') throw error;
+    }
   }
   history.scrollRestoration='manual';
   const entryURL=new URL(displayedURL);
@@ -214,9 +223,12 @@
     },{once:true});
   }
   addEventListener('scroll',()=>{
-    if(scrollFrame) return;
-    scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;rememberScroll();});
+    if(scrollTimer) return;
+    const delay=Math.max(0,300-(performance.now()-lastScrollWrite));
+    scrollTimer=setTimeout(()=>{scrollTimer=0;rememberScroll();},delay);
   },{passive:true});
+  addEventListener('scrollend',rememberScroll,{passive:true});
+  addEventListener('pagehide',rememberScroll);
   function navigateWithinPage(url,{pop=false,state=null,keyboard=false,keepPosition=false}={}) {
     // Fragment history belongs to the current document: keep its media and
     // reading controls mounted instead of fetching/replacing the project.
