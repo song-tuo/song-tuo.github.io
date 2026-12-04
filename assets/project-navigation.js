@@ -467,3 +467,78 @@
     if(location.href!==displayedURL && sameDocument(url)) navigateWithinPage(url,{pop:true,state:history.state});
   });
 })();
+
+/* Use the whole first frame as the play target, then hand over to native controls. */
+window.SongDongPage.register('about-film', scope => {
+  const film = document.querySelector('main .about-film');
+  if (!film) return;
+  const video = film.querySelector('video');
+  const start = film.querySelector('.about-film-start');
+  if (!video || !start) return;
+  const status = film.querySelector('.about-film-status');
+  const direct = film.querySelector('.about-film-direct');
+  let pending = false, retry = false, timer = 0, attempt = 0;
+
+  function clearPending() {
+    pending = false;
+    clearTimeout(timer);
+    start.removeAttribute('aria-busy');
+  }
+  function offerRetry(message) {
+    clearPending();
+    retry = true;
+    video.controls = false;
+    start.hidden = false;
+    start.setAttribute('aria-label','Retry About Me');
+    status.textContent = message;
+    direct.hidden = false;
+  }
+  function playing() {
+    clearPending();
+    retry = false;
+    const keyboard = start === document.activeElement && start.matches(':focus-visible');
+    video.controls = true;
+    start.hidden = true;
+    direct.hidden = true;
+    status.textContent = '';
+    if (keyboard) video.focus({preventScroll:true});
+  }
+  function play() {
+    if (pending) return;
+    const current = ++attempt;
+    pending = true;
+    start.setAttribute('aria-busy','true');
+    status.textContent = 'Starting video…';
+    timer = setTimeout(() => {
+      if (pending) offerRetry('Video is taking longer to start. Tap to retry.');
+    }, 8000);
+    try {
+      if (retry || video.error) video.load();
+      // Mobile browsers require play() inside the original trusted tap.
+      const request = video.play();
+      request?.catch(() => {
+        if (scope.active && pending && current === attempt) offerRetry('Video could not start. Tap to retry.');
+      });
+    } catch {
+      offerRetry('Video could not start. Tap to retry.');
+    }
+  }
+
+  scope.listen(start,'click',play);
+  scope.listen(video,'playing',playing);
+  scope.listen(video,'error',() => offerRetry('Video could not load. Tap to retry.'));
+  scope.listen(video,'ended',() => {
+    clearPending();
+    video.controls = false;
+    start.setAttribute('aria-label','Replay About Me');
+    start.hidden = false;
+  });
+  scope.cleanup(() => { ++attempt; clearPending(); video.pause(); });
+  if (video.error) offerRetry('Video could not load. Tap to retry.');
+  else if (!video.paused) playing();
+  else {
+    video.controls = false;
+    direct.hidden = true;
+    start.hidden = false;
+  }
+});

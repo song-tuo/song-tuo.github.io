@@ -260,6 +260,8 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 }
 .site-nav .tuotuo-about.active {color:inherit}
 .site-nav .tuotuo-about:focus-visible {outline:1px solid currentColor;outline-offset:4px}
+.project-page .project-publication[data-publication-status="accepted"] {color:#a23336}
+.project-page .project-publication[data-publication-status="accepted"] a {color:inherit}
 @media(pointer:coarse){
   .site-nav .tuotuo-about::before {content:"";position:absolute;inset:-12px 0}
 }
@@ -277,17 +279,36 @@ main .project-page media-item:is([data-film],:has(>iframe)){
   letter-spacing:-.025em;
 }
 .about-film {margin:0;width:100%}
+.about-film-stage {position:relative;isolation:isolate}
 .about-film video {
   display:block;width:100%;height:auto;aspect-ratio:16/9;
   background:#07080c;object-fit:contain;
 }
-.about-film figcaption {
-  margin:12px 0 0;text-align:right;
+.about-film [hidden] {display:none!important}
+.about-film-start {
+  position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+  width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;color:#fff;cursor:pointer;touch-action:manipulation;
 }
+.about-film-start > span {
+  display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;
+  border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(8,10,12,.78);
+}
+.about-film-start > span::after {
+  content:"";width:0;height:0;margin-left:3px;
+  border-block:7px solid transparent;border-left:11px solid currentColor;
+}
+.about-film-start:focus-visible {outline:2px solid #fff;outline-offset:-4px}
+.about-film-start:active > span {background:#303338}
+.about-film figcaption {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:12px 0 0;
+  font:400 13px/1.45 var(--portfolio-font);color:#545c60;
+}
+.about-film-direct {color:inherit;text-decoration:underline;text-underline-offset:2px}
 .about-film video::cue {
   color:#fff;background-color:#111;text-shadow:none;
 }
-.about-film time {font:400 13px/1.4 var(--portfolio-font);font-variant-numeric:tabular-nums;color:#545c60}
+.about-film time {margin-left:auto;font:inherit;font-variant-numeric:tabular-nums}
 @media(max-width:800px) {
   .about-page .page-content {padding:24px 20px!important}
   .about-page #about-title {margin-bottom:18px}
