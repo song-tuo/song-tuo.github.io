@@ -57,6 +57,33 @@ window.SongDongPage.register('home-motion', async scope => {
     bottom?.renderer.reset?.();
   }
   const surface = panels[0].element.parentElement;
+  const inkSurface = surface.closest('.home-page')?.querySelector('.home-contour');
+  const inkCanvas = inkSurface?.querySelector('canvas');
+  let ink, inkAttempted = false, inkElapsed = 0, lastInkFrame = -1;
+  function prepareInk() {
+    const bands = window.SongDongHomeBands;
+    if (inkAttempted || !inkCanvas || !bands || preference.matches) return;
+    inkAttempted = true;
+    const ctx = inkCanvas.getContext('2d', {alpha:false});
+    if (!ctx) return;
+    inkCanvas.width = inkCanvas.height = bands.size;
+    const frame = ctx.createImageData(bands.size, bands.size);
+    const pixels = new Uint32Array(frame.data.buffer);
+    const paint = bands.makeField();
+    ink = seconds => {
+      paint(pixels, seconds);
+      ctx.putImageData(frame, 0, 0);
+    };
+  }
+  function drawInk(force = false) {
+    if (preference.matches || window.SongDongOpening) return;
+    prepareInk();
+    const tick = Math.floor(inkElapsed * .03);
+    if (!ink || (!force && lastInkFrame === tick)) return;
+    ink(inkElapsed / 1000);
+    if (lastInkFrame < 0) inkCanvas.classList.add('has-ink');
+    lastInkFrame = tick;
+  }
   let bounds = surface.getBoundingClientRect();
   scope.listen(surface,'pointermove', event => {
     if (event.pointerType === 'touch' || preference.matches) {clientPointer.insideBottom = textPointer.active = false; return;}
@@ -94,6 +121,13 @@ window.SongDongPage.register('home-motion', async scope => {
   function resize() {
     if (!scope.active) return;
     updateBounds();
+    if (inkSurface && button && matchMedia('(min-width: 801px)').matches && !surface.classList.contains('is-reading')) {
+      const art = inkSurface.getBoundingClientRect(), cue = button.getBoundingClientRect();
+      const heading = panels[0].canvas.getBoundingClientRect();
+      inkSurface.style.setProperty('--cue-x', (cue.left + cue.width / 2 - art.left) + 'px');
+      inkSurface.style.setProperty('--cue-y', (cue.top + cue.height / 2 - art.top) + 'px');
+      inkSurface.style.setProperty('--heading-y', (heading.top + heading.height / 2 - art.top) + 'px');
+    }
     for (const panel of panels) {
       const {canvas, renderer} = panel;
       const scale = Math.min(devicePixelRatio || 1, 2) * canvas.clientWidth / renderer.width;
@@ -128,12 +162,14 @@ window.SongDongPage.register('home-motion', async scope => {
     // Resume paths reset `last`, so background time never advances the loop.
     const delta = Math.max(0, now - last);
     elapsed += delta; last = now;
+    if (!window.SongDongOpening) { inkElapsed += delta; drawInk(); }
     easePointer(delta / 1000); draw();
     request = requestAnimationFrame(frame);
   }
   function schedule() {
     cancelAnimationFrame(request); request = 0; last = performance.now();
-    if (running()) request = requestAnimationFrame(frame);
+    const playing = running();
+    if (playing) request = requestAnimationFrame(frame);
     surface.classList.toggle('is-reading', reading || preference.matches);
     if (button) {
       button.hidden = preference.matches;
@@ -158,7 +194,7 @@ window.SongDongPage.register('home-motion', async scope => {
   });
   // Prepare glyph masks before the first text transition instead of uploading
   // and reading every new sprite on the frame where the biography appears.
-  const preparation = panels.map(p => () => p.renderer.prepare?.());
+  const preparation = [prepareInk, ...panels.map(p => () => p.renderer.prepare?.())];
   let preparationRequest = 0;
   const requestIdle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 32));
   const cancelIdle = window.cancelIdleCallback?.bind(window) || clearTimeout;
@@ -195,11 +231,12 @@ window.SongDongPage.register('home-motion', async scope => {
 
   // Deterministic seeking for local visual QA; no URL controls or production UI.
   const motion = window.SongDongMotion = {
-    seek(seconds) {reading = false; elapsed = Math.max(0, seconds * 1000); paused = true; clearPointer(); draw(true); schedule();},
+    seek(seconds) {reading = false; elapsed = Math.max(0, seconds * 1000); inkElapsed = elapsed;
+      paused = true; clearPointer(); draw(true); drawInk(true); schedule();},
     play() {reading = false; paused = false; schedule();},
     pause() {paused = true; schedule();},
     get seconds() {return elapsed / 1000;},
-    get debug() {return {paused, running: running(), onScreen, textPointer: {...textPointer},
+    get debug() {return {paused, running: running(), onScreen, inkSeconds: inkElapsed / 1000, textPointer: {...textPointer},
       panels: panels.map(p => ({type: p.element.dataset.homeMotion, visible: p.visible}))};}
   };
   scope.cleanup(() => {

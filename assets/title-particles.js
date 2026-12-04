@@ -408,7 +408,8 @@
     pen.clearRect(left,top,width,height);
     const reveal = departing ? 0 : smooth((t-f.revealAt)/timing.fade);
     if (!departing && t >= f.revealAt) f.heading.style.opacity = String(reveal);
-    pen.globalAlpha = .86*(1-reveal);pen.fillStyle = '#272727';
+    pen.globalAlpha = .86*(1-reveal);
+    pen.fillStyle = '#272727';
     // One batched path, one fill, and a cropped backing store per frame.
     pen.beginPath();
     for (const p of f.particles) {

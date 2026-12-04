@@ -32,6 +32,20 @@
       position:'absolute', left:rect.left-indexRect.left+'px', top:rect.top-indexRect.top+'px',
       width:rect.width+'px', height:rect.height+'px'
     });
+    if (backdrop.querySelector('.home-contour')) {
+      // The outgoing main is replaced synchronously. Keep its actual last
+      // ink frame, grain and reading veil together under the fading index.
+      painting.className = 'home-page';
+      if (backdrop.parentElement.querySelector('.home-stage.is-reading')) {
+        const reading = document.createElement('span');
+        reading.hidden = true;
+        reading.className = 'home-stage is-reading';
+        painting.append(reading);
+      }
+      painting.append(backdrop);
+      container.append(painting);
+      return;
+    }
     copyPaint(painting, getComputedStyle(backdrop));
     for (const pseudo of ['::before','::after']) {
       const style = getComputedStyle(backdrop, pseudo);

@@ -1,20 +1,34 @@
 /* Cargo's compact compose form, adapted to the independent contact page. */
 .contact-page { padding-top:0; }
 .contact-page > .page-layout { align-items:center; min-height:100svh; }
-.contact-page .page-content { display:flex; justify-content:center; padding:clamp(24px,4vw,60px); }
-.contact-page bodycopy { display:flex; justify-content:center; }
+.contact-page .page-content {
+  position:relative; isolation:isolate; display:flex; justify-content:center;
+  padding:clamp(60px,11svh,120px) clamp(20px,3vw,60px)!important;
+}
+/* One sheet of colour runs beneath the form and past its hairline on all sides. */
+.contact-page .page-content::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  width:min(100%,900px); margin-inline:auto;
+  --contact-falloff:radial-gradient(ellipse 49% 49% at 49.5% 50%, #000 18%, rgb(0 0 0 / .94) 34%,
+    rgb(0 0 0 / .76) 50%, rgb(0 0 0 / .52) 66%, rgb(0 0 0 / .3) 78%,
+    rgb(0 0 0 / .14) 87%, rgb(0 0 0 / .04) 94%, transparent 100%);
+  -webkit-mask-image:var(--contact-falloff); mask-image:var(--contact-falloff);
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  background:
+    linear-gradient(rgb(202 203 169 / .4) 0 0),
+    url("media/surface-grain.png") 0 0 / 120px 120px repeat,
+    url("media/olive-wash.png") center / 100% 100% no-repeat #8e8c66;
+  background-blend-mode:normal,soft-light,normal;
+}
+.contact-page bodycopy { display:flex; justify-content:center; width:100%; }
 .contact-sheet {
   --contact-ink:#14160e;
   --contact-muted:#13150e;
   --contact-rule:#666649;
-  --contact-control:#b9b89b;
+  --contact-control:#c8c8ab;
   --atelier-rule:#797854;
-  width:min(100%,490px); padding:10px; border:1px solid var(--atelier-rule); border-radius:11px;
-  background: linear-gradient(rgb(151 149 111 / .40) 0 0),
-              url("media/surface-grain.png") 0 0 / 120px 120px repeat,
-              url("media/olive-wash.png") center / 100% 100% no-repeat #8e8c66;
-  background-blend-mode: normal, soft-light, normal;
-  color:var(--contact-ink); box-shadow:0 8px 32px rgb(0 0 0 / .045);
+  width:min(100%,490px); padding:10px; border:1px solid var(--atelier-rule); border-radius:4px;
+  background:transparent; color:var(--contact-ink);
   font:14.5px/1.45 Arial,Helvetica,sans-serif;
 }
 .contact-sheet :where(*) { font-size:inherit; letter-spacing:normal; }
@@ -49,7 +63,7 @@
 .contact-from { transition:background-color 180ms ease; }
 .contact-from:focus-within { background:rgb(255 252 228 / .12); }
 .contact-send:active { background:#000; box-shadow:inset 0 0 0 1px #000; }
-.contact-sheet :is(.contact-cancel,.contact-close):hover { background:#c9c8af; }
+.contact-sheet :is(.contact-cancel,.contact-close):hover { background:#d3d3b8; }
 .contact-send:hover { background:#111; }
 .contact-sheet .contact-help { margin:12px 3px 2px; color:var(--contact-muted); font:12px/1.5 Arial,Helvetica,sans-serif; }
 .contact-sheet .contact-status { margin:0 3px; color:var(--contact-muted); font:12px/1.5 Arial,Helvetica,sans-serif; }
@@ -64,7 +78,7 @@
 .contact-sheet [hidden] { display:none!important; }
 @media(max-width:800px) {
   .contact-page > .page-layout { min-height:calc(100svh - 66px); align-items:flex-start; }
-  .contact-page .page-content { padding:30px 15px!important; }
+  .contact-page .page-content { padding:clamp(36px,6svh,52px) clamp(20px,6.7vw,30px)!important; }
   .contact-page h1#contact-title { font:600 16px/1.3 Arial,Helvetica,sans-serif!important; }
   .contact-sheet { width:100%; max-width:490px; }
   .contact-from { gap:8px; }

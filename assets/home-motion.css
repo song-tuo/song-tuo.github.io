@@ -14,16 +14,80 @@
   -webkit-mask-image: linear-gradient(to right, transparent 20%, black 52%);
   mask-image: linear-gradient(to right, transparent 20%, black 52%);
 }
+.home-contour {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #285669 url("media/blue-folds.webp") center / 100% 100% no-repeat;
+}
+.home-contour canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.home-contour canvas.has-ink { visibility: visible; }
+.home-contour::before, .home-contour::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.home-contour::before {
+  z-index: 1;
+  background: radial-gradient(ellipse 65% 50% at 50% 54%, rgb(12 39 59 / .29) 0% 38%, transparent 89%);
+}
+.home-page:has(.home-stage.is-reading) .home-contour::before {
+  background: radial-gradient(ellipse 82% 66% at 50% 49%,
+    rgb(11 35 54 / .75) 0% 51%, rgb(13 44 63 / .61) 73%, rgb(12 38 58 / .12) 100%);
+}
+.home-contour::after {
+  z-index: 2;
+  background: url("media/surface-grain.png") 0 0 / 120px 120px repeat;
+  mix-blend-mode: soft-light;
+  opacity: .76;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-contour canvas.has-ink { visibility: hidden; }
+}
 .home-page > .backdrop::after {
   content: "";
   position: absolute;
   inset: 0 0 0 40%;
+  opacity: .19;
   background: linear-gradient(90deg, transparent, var(--home-pixel) 13%);
   -webkit-mask: url("media/home-dot-mask.png") repeat;
   mask: url("media/home-dot-mask.png") repeat;
 }
-.home-page:has(.home-stage.is-reading) > .backdrop::after { opacity: .25; }
+.home-page:has(.home-stage.is-reading) > .backdrop::after { opacity: .10; }
 .home-page:has(.home-stage.is-reading) > .backdrop { --reading-shade: rgb(23 49 61 / .13); }
+@media (min-width: 801px) {
+  /* One sheet of ink and one grain origin across the index and the artwork. */
+  .home-page > .backdrop { background: #e5eeed !important; }
+  .home-page > .backdrop::before { content: none; }
+  .home-page .home-contour {
+    --index-wash: radial-gradient(ellipse 83% 149% at -17% 48%,
+      #edf4f3 8%, rgb(227 239 236 / .99) 26%, rgb(201 222 218 / .95) 41%,
+      rgb(156 194 191 / .77) 55%, rgb(115 164 165 / .43) 68%,
+      rgb(85 140 146 / .12) 81%, rgb(85 140 146 / 0) 94%);
+  }
+  .home-contour::before {
+    background: var(--index-wash),
+      radial-gradient(ellipse 167px 97px at var(--cue-x, 91%) var(--cue-y, 83%),
+        rgb(10 34 54 / .69) 0% 35%, rgb(10 34 54 / .55) 51%, rgb(10 34 54 / .19) 76%, transparent),
+      radial-gradient(ellipse 33% 15% at 70% var(--heading-y, 16%), rgb(12 39 59 / .55) 0% 39%, transparent),
+      radial-gradient(ellipse 40% 52% at 70% 54%, rgb(12 39 59 / .33) 0% 38%, transparent 91%);
+  }
+  .home-page:has(.home-stage.is-reading) .home-contour::before {
+    background: var(--index-wash), radial-gradient(ellipse 51% 66% at 70% 49%,
+      rgb(11 35 54 / .75) 0% 51%, rgb(13 44 63 / .61) 73%, rgb(12 38 58 / .12) 100%);
+  }
+  .home-page > .backdrop::after {
+    inset: 0;
+    background: radial-gradient(ellipse 75% 120% at 88% 56%, var(--home-pixel) 22%, transparent 94%);
+  }
+}
 .home-animation{background:transparent;container-type:inline-size;overflow:hidden}
 .home-animation canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);background:transparent}
 .home-animation [data-text-field]{position:absolute;inset:0;pointer-events:none}
@@ -50,7 +114,9 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 .home-page .home-stage>.home-animation{display:block;width:100%;flex:none;margin:0}
 @media(max-width:800px){
   main .home-page > .backdrop { background: var(--home-ground) !important; }
-  .home-page > .backdrop::before { -webkit-mask-image: none; mask-image: none; }
+  .home-page > .backdrop::before, .home-contour { -webkit-mask-image: none; mask-image: none; }
+  .home-contour { inset: 0; background-size: cover; background-position: 54% center; }
+  .home-contour canvas { object-fit: cover; object-position: 54% center; }
   .home-page > .backdrop::after { inset-inline-start: 0; background: var(--home-pixel); }
   main .home-page.page{height:calc(100vh - 66px);height:calc(100dvh - 66px)}
   .home-page .page-content{padding:15px!important;padding-bottom:max(15px,env(safe-area-inset-bottom))!important}
