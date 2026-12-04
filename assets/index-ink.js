@@ -83,8 +83,10 @@
     if (active && !request) { last=performance.now(); request=requestAnimationFrame(tick); }
   }
   function sync() {
-    const visible = !suspended && !document.hidden && !forced.matches &&
-      !!document.querySelector('body > main > .project-page') && (!mobile.matches || nav.classList.contains('menu-open'));
+    const directoryVisible = mobile.matches
+      ? nav.classList.contains('menu-open')
+      : !!document.querySelector('body > main > .project-page');
+    const visible = directoryVisible && !suspended && !document.hidden && !forced.matches;
     if (visible !== active) {
       active=visible;
       if (!active) { cancelAnimationFrame(request); request=0; return; }

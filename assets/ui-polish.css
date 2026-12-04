@@ -119,7 +119,7 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
   .slide-feedback { animation:none!important; }
 }
 
-/* The project index uses the homepage's ink field on a white sheet. */
+/* Project sidebars and the mobile Index share the same printed blue field. */
 .site-nav > .index-wash {
   position:fixed;
   inset:0 auto 0 0;
@@ -147,12 +147,12 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
 }
 @media (forced-colors:none) {
   body:has(> main > .project-page) .site-nav > .index-wash { display:block; }
-  body:has(> main > .project-page) .site-nav {
+  :is(body:has(> main > .project-page) .site-nav, .site-nav.menu-open) {
     --atelier-carbon:#000; --atelier-secondary:#000; --index-blue:#315567;
     --atelier-rule:linear-gradient(90deg,rgb(47 76 87 / .27),rgb(47 76 87 / .12) 48%,transparent 88%);
   }
-  body:has(> main > .project-page) .site-nav :is(.project-link,.personal-links a) { color:#000; }
-  body:has(> main > .project-page) .site-nav a.name-flip { color:#000!important; }
+  :is(body:has(> main > .project-page) .site-nav, .site-nav.menu-open) :is(.project-link,.personal-links a) { color:#000; }
+  :is(body:has(> main > .project-page) .site-nav, .site-nav.menu-open) a.name-flip { color:#000!important; }
 }
 @media (max-width:800px) {
   .site-nav > .index-wash {
@@ -161,12 +161,13 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
   .index-wash-ink { background-color:#a0bdc9; background-image:url("media/index-paper-drawer.webp?v=aa3dad49029f"); }
 }
 @media (max-width:800px) and (forced-colors:none) {
-  body:has(> main > .project-page):has(> .site-nav.menu-open) .mobile-header {
+  .site-nav > .index-wash { display:block; }
+  body:has(> .site-nav.menu-open) .mobile-header {
     background:transparent; border-bottom-color:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;
   }
-  body:has(> main > .project-page):has(> .site-nav.menu-open) .mobile-header button { color:#000; }
-  body:has(> main > .project-page):has(> .site-nav.menu-open) .mobile-header .name-flip { color:#000!important; }
-  body:has(> main > .project-page):has(> .site-nav.menu-open) .mobile-header button::after { color:currentColor; }
+  body:has(> .site-nav.menu-open) .mobile-header button { color:#000; }
+  body:has(> .site-nav.menu-open) .mobile-header .name-flip { color:#000!important; }
+  body:has(> .site-nav.menu-open) .mobile-header button::after { color:currentColor; }
 }
 
 /* Keep image loading feedback readable without covering the navigation controls. */
