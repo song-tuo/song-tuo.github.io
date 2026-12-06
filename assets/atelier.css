@@ -308,7 +308,6 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 }
 .publications-page #publications-title {color:#000}
 .publication-year {
-  max-inline-size:70ch;
   font:400 16px/1.5 "Archivo Study",Arial,Helvetica,sans-serif;
 }
 .publication-year h2 {
@@ -319,11 +318,18 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 .publication-list {list-style:none;margin:0;padding:0}
 .publication-list > li + li {margin-block-start:30px}
 .publication-list h3 {
-  margin:0 0 6px;font:500 20px/1.24 "Archivo Study",Arial,Helvetica,sans-serif;
-  letter-spacing:-.015em;color:#151719;text-wrap:pretty;
+  margin:0 0 6px;font:500 18px/1.32 "Archivo Study",Arial,Helvetica,sans-serif;
+  letter-spacing:-.015em;color:#151719;text-wrap:balance;
+}
+.publication-subtitle,.publication-phrase {
+  display:inline-block;max-inline-size:100%;vertical-align:top;
+}
+@media(max-width:359px) {
+  .publication-subtitle {display:inline}
 }
 .publication-list p {margin:0}
 .publication-author {font-size:15px}
+.publication-venue {text-wrap:balance}
 .publication-venue,.publication-status,.publication-links {
   font-size:14px;line-height:1.5;color:var(--atelier-graphite);
 }
