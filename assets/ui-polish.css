@@ -73,6 +73,21 @@ gallery-slideshow > media-item { background:var(--slide-surface,#fff); }
   opacity:0; transform:translate(-3px,-50%); pointer-events:none;
   transition:opacity 240ms var(--ui-ease),transform 320ms var(--ui-ease);
 }
+.site-nav .index-disclaimer {
+  --font-size:12px;
+  display:block;
+  max-inline-size:44ch;
+  margin-block-start:12px;
+  color:#707070;
+  font:400 var(--font-size)/1.5 var(--portfolio-font,Arial,sans-serif);
+}
+.site-nav .index-disclaimer strong { font-weight:600; }
+@media (prefers-contrast:more) {
+  .site-nav .index-disclaimer { color:#383838; }
+}
+@media (min-width:801px) {
+  .site-nav .index-disclaimer { max-inline-size:min(44ch, 19vw); }
+}
 @media (hover:hover) and (pointer:fine) {
   .site-nav .pride-flag::before { pointer-events:auto; }
   .site-nav .pride-flag:is(:hover,:focus-visible,.is-hovered) > img { opacity:0; transform:scale(.94); }
