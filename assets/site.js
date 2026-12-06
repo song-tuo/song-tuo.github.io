@@ -63,7 +63,8 @@
     if (!nav?.classList.contains('menu-open') || document.querySelector('.lightbox[open]')) return;
     if (event.key === 'Escape') setMenu(false);
     if (event.key !== 'Tab') return;
-    const focusable = [menu,...nav.querySelectorAll('a[href],button,[tabindex="0"]')].filter(el => el && !el.closest('[inert]') && el.getClientRects().length);
+    const headerLinks = document.querySelectorAll('.mobile-header a[href],.mobile-header button');
+    const focusable = [...headerLinks,...nav.querySelectorAll('a[href],button,[tabindex="0"]')].filter(el => !el.closest('[inert]') && el.getClientRects().length);
     const first = focusable[0], last = focusable.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -119,7 +120,7 @@
   });
   const syncNavigation = (url = location.href) => {
     const current = normalizePath(new URL(url,location.href).pathname);
-    nav?.querySelectorAll('a').forEach(link => {
+    document.querySelectorAll('.site-nav a,.mobile-header [data-personal-link]').forEach(link => {
       const active = normalizePath(new URL(link.href,location.href).pathname) === current && !!current;
       link.classList.toggle('active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');

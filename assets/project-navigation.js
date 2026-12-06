@@ -3,7 +3,7 @@
   'use strict';
   const desktop = matchMedia('(min-width:801px)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const personal = '.contact-page,.about-page';
+  const personal = '.contact-page,.about-page,.publications-page';
   let layer, fade;
 
   function clear() {
@@ -95,7 +95,7 @@
 (() => {
   'use strict';
   const nav=document.querySelector('.site-nav'), root=document.documentElement;
-  const pageSelector='.home-page,[data-project-title],.contact-page,.about-page';
+  const pageSelector='.home-page,[data-project-title],.contact-page,.about-page,.publications-page';
   if(!nav || !window.SongDongPage || !document.querySelector('main')?.querySelector(pageSelector)) return;
   const path=value=>{
     let pathname=new URL(value,location.href).pathname;
@@ -318,7 +318,7 @@
   const canWarm=()=>!document.hidden && !connection?.saveData &&
     !/^(slow-2g|2g|3g)$/.test(connection?.effectiveType || '') &&
     !(connection?.downlink>0 && connection.downlink<1.5) && !(connection?.rtt>500);
-  const routeLink=target=>target?.closest?.('.site-nav a.project-link,.site-nav a[data-personal-link],.project-neighbors a[href],a[data-contact-back]');
+  const routeLink=target=>target?.closest?.('.site-nav a.project-link,a[data-personal-link],.project-neighbors a[href],a[data-contact-back]');
   function clearIntent() {clearTimeout(intentTimer);intentTimer=0;intentLink=null;}
   function warm(link) {
     if(!canWarm()) return;

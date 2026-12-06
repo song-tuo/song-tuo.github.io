@@ -184,7 +184,7 @@
 /* Project text and images share the column edges. The image sizes attributes
    include the same two desktop insets, independently of the type scale. */
 main .project-page{--project-inset:20px}
-main .project-page:not(.about-page):not(.contact-page):not(.not-found) .page-content{
+main .project-page:not(.about-page):not(.contact-page):not(.not-found):not(.publications-page) .page-content{
   padding:var(--project-inset)!important;
 }
 main .project-page:not(.about-page):not(.contact-page):not(.not-found) bodycopy{
@@ -263,30 +263,82 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 .site-nav .personal-links .nav-about {
   text-decoration:none;
 }
-.site-nav .tuotuo-about {
-  display:inline-block;position:relative;vertical-align:middle;
-  color:inherit;font:inherit!important;line-height:20px!important;
-  letter-spacing:inherit;white-space:nowrap;text-decoration:none;
+.index-identity {
+  display:inline-flex;align-items:baseline;gap:10px;white-space:nowrap;
 }
-.site-nav .tuotuo-about.active {color:inherit}
-.site-nav .tuotuo-about:focus-visible {outline:1px solid currentColor;outline-offset:4px}
+.index-identity a.tuotuo-about {
+  position:relative;color:#68727a;text-decoration:none;
+  font:400 13px/1.4 "Archivo Study",Arial,Helvetica,sans-serif!important;
+  letter-spacing:normal;
+}
+.site-nav a.nav-publications {
+  display:inline-block;position:relative;color:#000;text-decoration:none;
+  font:inherit!important;letter-spacing:inherit;
+}
+.site-nav .nav-publications[aria-current="page"] {
+  text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;
+}
+.index-identity .tuotuo-about:focus-visible,.site-nav .nav-publications:focus-visible {
+  outline:1px solid currentColor;outline-offset:4px;
+}
+@media(hover:hover) {
+  .site-nav .nav-publications:hover {
+    text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;
+  }
+}
 .project-page .project-publication[data-publication-status="accepted"] {color:#000;font-weight:700}
 .project-page .project-publication[data-publication-status="accepted"] a {color:inherit}
 @media(pointer:coarse){
-  .site-nav .tuotuo-about::before {content:"";position:absolute;inset:-12px 0}
+  .index-identity .tuotuo-about::before,.site-nav .nav-publications::before {
+    content:"";position:absolute;inset:-13px 0;
+  }
 }
 @media(max-width:800px){
   .site-nav .personal-links a{display:inline-flex;align-items:center;min-height:44px}
 }
 
-.about-page .page-content {
+:is(.about-page,.publications-page) .page-content {
   padding:clamp(27px,2.75vw,43px);
   color:var(--atelier-carbon);
 }
-.about-page #about-title {
+.about-page #about-title,.publications-page #publications-title {
   margin:0 0 24px;
   font:500 30px/1.12 "Archivo Study",Arial,Helvetica,sans-serif;
   letter-spacing:-.025em;
+}
+.publications-page #publications-title {color:#000}
+.publication-year {
+  max-inline-size:70ch;
+  font:400 16px/1.5 "Archivo Study",Arial,Helvetica,sans-serif;
+}
+.publication-year h2 {
+  margin:0 0 18px;
+  font-family:inherit;font-size:16px;font-weight:600;line-height:1.4;
+  color:var(--atelier-graphite);
+}
+.publication-list {list-style:none;margin:0;padding:0}
+.publication-list > li + li {margin-block-start:30px}
+.publication-list h3 {
+  margin:0 0 6px;font:500 20px/1.24 "Archivo Study",Arial,Helvetica,sans-serif;
+  letter-spacing:-.015em;color:#151719;text-wrap:pretty;
+}
+.publication-list p {margin:0}
+.publication-author {font-size:15px}
+.publication-venue,.publication-status,.publication-links {
+  font-size:14px;line-height:1.5;color:var(--atelier-graphite);
+}
+.publication-links {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:6px;
+}
+.publication-list a {
+  color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+}
+.publication-links a {color:var(--atelier-carbon)}
+.publication-list a:focus-visible {outline:1px solid currentColor;outline-offset:3px}
+@media(pointer:coarse) {
+  .publication-links a {
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  }
 }
 .about-film {margin:0;width:100%}
 .about-film-stage {position:relative;isolation:isolate}
@@ -320,6 +372,6 @@ main .project-page media-item:is([data-film],:has(>iframe)){
 }
 .about-film time {margin-left:auto;font:inherit;font-variant-numeric:tabular-nums}
 @media(max-width:800px) {
-  .about-page .page-content {padding:24px 20px!important}
-  .about-page #about-title {margin-bottom:18px}
+  :is(.about-page,.publications-page) .page-content {padding:24px 20px!important}
+  .about-page #about-title,.publications-page #publications-title {margin-bottom:18px}
 }
