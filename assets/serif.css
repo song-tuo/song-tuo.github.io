@@ -10,5 +10,5 @@
   font-weight:400 900; font-style:italic; font-display:swap;
 }
 :root { --signature-font:"Bodoni Moda",Georgia,"Times New Roman",serif; }
-.home-motion-fallback--top { font-family:var(--signature-font); font-weight:600; }
+.home-motion-fallback--top { font:500 3.6cqw/1 var(--signature-font); letter-spacing:normal; }
 .home-motion-fallback--bottom { font:500 5.04cqw/1.122 var(--signature-font); }

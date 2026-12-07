@@ -3,11 +3,10 @@
 (async () => {
   'use strict';
   // Serif metrics and ink masks must be sampled from the loaded local face.
-  await window.SongDongFontsReady;
+  const FONT = await window.SongDongFontsReady;
   const colors = document.documentElement.style;
   const inkColor = colors.getPropertyValue('--home-ink').trim();
   const pixelColor = colors.getPropertyValue('--home-pixel').trim();
-  const FONT = '"Bodoni Moda", Georgia, serif';
   const width = 1072, height = 805, duration = 69;
   const sculptureDuration = 5.35, typingStart = sculptureDuration, typingEnd = 65.75;
   const loopStart = 68.15;
@@ -17,19 +16,16 @@
     field = window.SongDongTextField?.create(element, width, height);
   }
   const lines = [
-    "Song Dong designs and builds tangible",
-    "interfaces to study how a change of",
-    "medium shapes what people notice in",
-    "an image or a story. Dong pairs",
-    "technical tests with reader studies to",
-    "ask whether the relationships a design",
-    "preserves are the ones that matter to",
-    "the people using it. In related work on",
-    "AI interfaces, Dong examines how a",
-    "scoring rule can reward readers for",
-    "agreeing with an on-screen label even",
-    "when the underlying evidence leaves",
-    "the claim unresolved."
+    "Song Dong is a designer and researcher",
+    "focused on tangible interaction. Trained in",
+    "architecture, they build physical interfaces",
+    "that draw on their engineering work in",
+    "sensing and efficient, reliable computation.",
+    "Dong studies how an interface’s response",
+    "can change an idea while someone is still",
+    "working it out, and how a form shaped",
+    "by one person’s experience can take on a",
+    "different meaning in someone else’s hands"
   ];
   const text = lines.join(' ');
   const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
@@ -283,16 +279,24 @@
   function textLayout(ctx) {
     if (layout) return layout;
     ctx.font = `500 54px ${FONT}`;
+    const inset = 9;
     const result = []; let index = 0;
     for (let row = 0; row < lines.length; row++) {
-      const line = lines[row], fit = Math.min(1, 1025 / ctx.measureText(line).width);
+      const line = lines[row];
+      const start = inset + ctx.measureText(line[0]).actualBoundingBoxLeft;
+      const inkEnd = ctx.measureText(line.slice(0, -1)).width + ctx.measureText(line.at(-1)).actualBoundingBoxRight;
+      const slack = width - inset - start - inkEnd;
+      const spaces = line.split(' ').length - 1;
+      const extraSpace = (row === lines.length - 1 ? Math.min(0, slack) : slack) / Math.max(1, spaces);
+      let gapShift = 0;
       for (let column = 0; column < line.length; column++) {
         const g = {char: line[column], index: index + column,
-          x: 14 + ctx.measureText(line.slice(0, column)).width * fit,
-          y: 49 + row * 60.6, fit, sprite: glyphSprite(line[column], 54)};
+          x: start + ctx.measureText(line.slice(0, column)).width + gapShift,
+          y: 49 + row * 75.6, sprite: glyphSprite(line[column], 54)};
+        if (g.char === ' ') gapShift += extraSpace;
         g.chips = g.sprite.chips.map((chip, part) => ({...chip, glyph:g,
-          x:g.x + chip.x * fit, y:g.y + chip.y,
-          emitX:g.x + chip.point.x * fit, emitY:g.y + chip.point.y,
+          x:g.x + chip.x, y:g.y + chip.y,
+          emitX:g.x + chip.point.x, emitY:g.y + chip.point.y,
           seed:seeded(g.index * 97 + part), damage:0, target:0, touched:0, active:false}));
         result.push(g);
       }
@@ -341,8 +345,7 @@
   }
   function drawGlyph(ctx, g, offset = 0) {
     const s = g.sprite;
-    ctx.drawImage(s.canvas, g.x + s.left * g.fit, g.y + s.top + offset,
-      s.w * g.fit, s.h);
+    ctx.drawImage(s.canvas, g.x + s.left, g.y + s.top + offset, s.w, s.h);
   }
   function prepare() {
     const positions = textLayout(textContext);
@@ -456,7 +459,7 @@
     if (dust.active) for (const g of subtitle.positions) {
       if (g.char === ' ') continue;
       const s = g.sprite;
-      if (g.x + s.left * g.fit > dust.x + reach || g.x + (s.left + s.w) * g.fit < dust.x - reach ||
+      if (g.x + s.left > dust.x + reach || g.x + s.left + s.w < dust.x - reach ||
         g.y + s.top > dust.y + reach || g.y + s.top + s.h < dust.y - reach) continue;
       for (const chip of g.chips) {
         const influence = windAt(chip.emitX, chip.emitY, chip.seed, seconds, movement);
@@ -481,7 +484,7 @@
       ctx.globalAlpha = alpha * chip.damage;
       ctx.globalCompositeOperation = 'destination-out';
       ctx.drawImage(g.sprite.inkMask, chip.sx, chip.sy, chip.sw, chip.sh,
-        chip.x, chip.y, chip.w * g.fit, chip.h);
+        chip.x, chip.y, chip.w, chip.h);
     }
     ctx.globalCompositeOperation = 'source-over';
     dust.cuts.length = cutsAlive; ctx.globalAlpha = alpha;

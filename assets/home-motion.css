@@ -94,23 +94,16 @@
 .home-animation[data-home-motion="bottom"]>canvas:not([data-text-field]){position:relative;background:transparent}
 .home-motion-fallback{position:absolute;inset:0;margin:0;color:var(--home-ink);overflow:hidden;pointer-events:none;font-feature-settings:normal;letter-spacing:normal}
 .home-animation.motion-ready .home-motion-fallback{clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
-.home-motion-fallback--top{display:flex;align-items:center;justify-content:center;white-space:nowrap;font:2.2cqw/1 monospace;letter-spacing:.035cqw}
-.home-motion-fallback--bottom{text-align:left;font:700 5.04cqw/1.122 Arial,Helvetica,sans-serif;padding:0 1.3cqw}
-.home-motion-fallback--bottom span{display:block;white-space:nowrap;font:inherit;letter-spacing:inherit}
-.home-motion-toggle{position:absolute;right:9px;bottom:8px;min-height:28px;padding:6px 9px;border:1px solid transparent;background:var(--home-ground);color:var(--home-ink);font:11px/1.1 Arial,Helvetica,sans-serif;opacity:0;z-index:1;cursor:pointer;transition:opacity .22s ease,border-color .22s ease,color .22s ease}
-.home-animation:hover .home-motion-toggle,.home-motion-toggle:focus-visible{opacity:1}
-.home-motion-toggle:hover{border-color:var(--home-paper);color:white}
-.home-motion-toggle:focus-visible{outline:1px solid var(--home-ink);outline-offset:3px}
-.home-motion-toggle[hidden]{display:none}
-@media(hover:none){.home-motion-toggle{opacity:.65;min-height:36px}}
-@media(prefers-reduced-motion:reduce){.home-motion-toggle{transition:none}}
+.home-motion-fallback--top{display:grid;align-content:center;padding-inline:.84cqw;text-align:justify;text-align-last:justify;font:2.2cqw/1 monospace}
+.home-motion-fallback--bottom{text-align:justify;text-align-last:start;text-justify:inter-word;font:700 5.04cqw/1.122 Arial,Helvetica,sans-serif;padding-inline:.84cqw}
+.home-motion-fallback--bottom span{display:inline;white-space:normal;font:inherit;letter-spacing:inherit}
 
 /* The opening composition fits both axes of the right-hand viewport. */
 main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 .home-page>.page-layout{height:100%;min-height:0}
 .home-page .page-content{height:100%;min-height:0;padding:2.16vh!important}
 .home-page bodycopy{height:100%;min-height:0;display:grid;place-items:center;container-type:size}
-.home-page .home-stage{display:flex;flex-direction:column;width:min(91.5cqw,calc(100cqh * var(--home-stage-ratio)));min-width:0;line-height:0}
+.home-page .home-stage{--home-toggle-height:44px;display:flex;flex-direction:column;width:min(91.5cqw,calc((100cqh - var(--home-toggle-height)) * var(--home-stage-ratio)));min-width:0;line-height:0}
 .home-page .home-stage>.home-animation{display:block;width:100%;flex:none;margin:0}
 @media(max-width:800px){
   main .home-page > .backdrop { background: var(--home-ground) !important; }
@@ -123,16 +116,25 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 }
 
 /* The same text that labels the artwork doubles as its readable view. */
-.home-animation .home-motion-toggle {
-  min-height: 44px;
-  padding-inline: 10px;
-  opacity: 1;
+.home-stage > .home-motion-toggle {
+  align-self: flex-end;
+  flex: none;
+  min-height: var(--home-toggle-height);
+  padding: 6px .84% 6px 10px;
+  border: 0;
   background: transparent;
-  border-color: transparent;
   color: var(--home-ink);
+  font: 11px/1.1 Arial, Helvetica, sans-serif;
   text-decoration: underline;
   text-underline-offset: .25em;
+  cursor: pointer;
 }
+.home-motion-toggle:hover { color: white; }
+.home-motion-toggle:focus-visible {
+  outline: 1px solid var(--home-ink);
+  outline-offset: -2px;
+}
+.home-stage > .home-motion-toggle[hidden] { display: none; }
 .home-page .home-stage.is-reading {
   width: min(92cqw, 650px);
   max-height: 100cqh;
@@ -158,21 +160,26 @@ main .home-page.page{height:100vh;height:100dvh;min-height:0!important}
 .home-stage.is-reading .home-motion-fallback--top {
   margin: 0 0 .9em;
   color: var(--home-ink);
-  text-align: left;
-  font: 500 clamp(14px, 2.65cqw, 17px)/1.4 "Archivo Study", Arial, sans-serif;
+  text-align: justify;
+  text-align-last: justify;
+  font: 400 clamp(14px, 4.15cqw, 27px)/1.35 "Archivo Study", Arial, sans-serif;
+  letter-spacing: -.015em;
+}
+@container (max-width: 325px) {
+  .home-stage.is-reading .home-motion-fallback--top { text-align-last: start; text-wrap: balance; }
 }
 .home-stage.is-reading .home-motion-fallback--bottom {
   color: var(--home-ink);
   font: 400 clamp(17px, 4.05cqw, 25px)/1.44 "Archivo Study", Arial, sans-serif;
   letter-spacing: -.015em;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
 }
 .home-stage.is-reading .home-motion-fallback--bottom span {
   display: inline;
   white-space: normal;
 }
 .home-stage.is-reading .home-motion-toggle {
-  display: block;
-  position: static;
-  margin: 8px 0 0 auto;
+  margin-block-start: 8px;
+  padding-inline-end: 0;
 }
-.home-stage.is-reading .home-motion-toggle[hidden] { display: none; }

@@ -7,7 +7,7 @@
 (async function () {
   'use strict';
   // Resolve the local face before caching glyphs and their particle samples.
-  await window.SongDongFontsReady;
+  const family = await window.SongDongFontsReady;
   const colors = document.documentElement.style;
   const ink = colors.getPropertyValue('--home-ink').trim();
   const pixel = colors.getPropertyValue('--home-pixel').trim();
@@ -16,12 +16,20 @@
   const WIDTH = 1072;
   const HEIGHT = 164;
   const DURATION = 8.83;
-  const TEXT = 'Making with computation, thinking through materials.';
-  // Fit every animation phase to the current phrase, including its punctuation.
-  const phraseSpacing = Math.min(23.05, 1008 / Math.max(1, TEXT.length - 1));
-  const dotSpacing = Math.min(14.42, 624 / Math.max(1, TEXT.length - 1));
-  const phraseScale = .68 * phraseSpacing / 23.05;
-  const FONT = '"Bodoni Moda", Georgia, serif';
+  const TEXT = 'Giving an idea physical form changes what it can mean';
+  const font = `500 36px ${family}`;
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = font;
+  const naturalWidth = measure.measureText(TEXT).width;
+  const phraseScale = Math.min(1.12, 1008 / naturalWidth);
+  const leftInk = -measure.measureText(TEXT[0]).actualBoundingBoxLeft;
+  const lastGlyph = measure.measureText(TEXT.at(-1));
+  const inkWidth = naturalWidth - lastGlyph.width + lastGlyph.actualBoundingBoxRight - leftInk;
+  const dotScale = Math.min(phraseScale, 624 / inkWidth);
+  const inset = 9;
+  const settledWidth = (WIDTH - 2 * inset) / phraseScale;
+  const spaces = TEXT.split(' ').length - 1;
+  const extraSpace = spaces ? (settledWidth - inkWidth) / spaces : 0;
   const glyphs = new Map();
   let dots;
 
@@ -33,31 +41,38 @@
     n = Math.imul(n ^ (n >>> 13), 1274126177);
     return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
   }
-  const letterMotion = [...TEXT].map((_, i) => ({
-    phase: noise(i, 901) * Math.PI * 2, density: noise(i, 73)
-  }));
+  // Prefix widths include the font's kerning. Animate these positions without squeezing the letterforms.
+  let prefix = '';
+  let gapShift = 0;
+  const letters = Array.from(TEXT, (character, i) => {
+    prefix += character;
+    const right = measure.measureText(prefix).width;
+    const center = right - measure.measureText(character).width / 2 - leftInk;
+    const offset = center + gapShift - (inkWidth + spaces * extraSpace) / 2;
+    if (character === ' ') gapShift += extraSpace;
+    return {character, offset, dotOffset: center - inkWidth / 2, phase: noise(i, 901) * Math.PI * 2, density: noise(i, 73)};
+  });
 
-  function glyph(character, bold) {
-    const key = character + (bold ? ':bold' : ':regular');
-    if (glyphs.has(key)) return glyphs.get(key);
+  function glyph(character) {
+    if (glyphs.has(character)) return glyphs.get(character);
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 120;
     const pen = canvas.getContext('2d');
     pen.scale(2, 2);
     pen.fillStyle = ink;
-    pen.font = `${bold ? '600' : '500'} 36px ${FONT}`;
+    pen.font = font;
     pen.textAlign = 'center';
     pen.textBaseline = 'alphabetic';
     pen.fillText(character, 32, 44);
-    glyphs.set(key, canvas);
+    glyphs.set(character, canvas);
     return canvas;
   }
 
-  function drawLetter(ctx, character, x, y, bold, scaleX) {
+  function drawLetter(ctx, character, x, baseline, scale) {
     if (character === ' ') return;
-    const source = glyph(character, bold);
-    ctx.drawImage(source, x - 32 * scaleX, y, 64 * scaleX, 60);
+    const source = glyph(character);
+    ctx.drawImage(source, x - 32 * scale, baseline - 44 * scale, 64 * scale, 60 * scale);
   }
 
   function makeDots() {
@@ -65,8 +80,8 @@
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
     const pen = canvas.getContext('2d', { willReadFrequently: true });
-    for (let i = 0; i < TEXT.length; i += 1) {
-      drawLetter(pen, TEXT[i], 536.1 + (i - (TEXT.length - 1) / 2) * dotSpacing, 50, false, .55 * dotSpacing / 14.42);
+    for (const letter of letters) {
+      drawLetter(pen, letter.character, 536.1 + letter.dotOffset * dotScale, 94, dotScale);
     }
     const pixels = pen.getImageData(0, 0, WIDTH, HEIGHT).data;
     const points = [];
@@ -103,12 +118,11 @@
     const progress = clamp((time - 2.47) / 2.66, 0, 1);
     const density = 0.09 + Math.pow(progress, 0.85) * 0.91;
     const tick = Math.floor(time * 24);
-    for (let i = 0; i < TEXT.length; i += 1) {
-      const {phase, density: letterDensity} = letterMotion[i];
+    for (const {character, offset, phase, density: letterDensity} of letters) {
       const shimmer = .5 + .5 * Math.sin(time * 13 + phase);
       ctx.globalAlpha = opacity * smooth((density - letterDensity + .24) / .32) * (progress + (1 - progress) * shimmer);
       const jitter = Math.sin(time * 5 + phase) * 5 * (1 - progress);
-      drawLetter(ctx, TEXT[i], 536.1 + (i - (TEXT.length - 1) / 2) * phraseSpacing + pointer.x * 3, 50 + jitter + pointer.y * 2, true, phraseScale);
+      drawLetter(ctx, character, 536.1 + offset * phraseScale + pointer.x * 3, 94 + jitter + pointer.y * 2, phraseScale);
     }
     // Fine dark scan lines give the flickering letters their original texture.
     ctx.fillStyle = ground;
@@ -118,11 +132,11 @@
     ctx.fillStyle = ink;
   }
 
-  function drawPhrase(ctx, spacing, center, time = 0) {
-    const left = center - (TEXT.length - 1) * spacing / 2;
-    for (let i = 0; i < TEXT.length; i += 1) {
+  function drawPhrase(ctx, spread, center, time = 0) {
+    for (let i = 0; i < letters.length; i += 1) {
+      const {character, offset} = letters[i];
       const drift = time ? Math.sin(time * 1.7 + i * .22) * .65 : 0;
-      drawLetter(ctx, TEXT[i], left + i * spacing + pointer.x * 3, 50 + drift + pointer.y * 2, false, phraseScale);
+      drawLetter(ctx, character, center + offset * spread + pointer.x * 3, 94 + drift + pointer.y * 2, phraseScale);
     }
   }
 
@@ -136,7 +150,7 @@
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
     ctx.fillStyle = pixel;
     if (reducedMotion) {
-      drawPhrase(ctx, phraseSpacing, 536.1);
+      drawPhrase(ctx, phraseScale, 536.1);
     } else if (time > 0.07 && time < 2.7) {
       const blend = smooth((time - 2.15) / .55);
       drawDots(ctx, time, 1 - blend);
@@ -144,20 +158,19 @@
     } else if (time >= 2.7 && time < 5.32) {
       const blend = smooth((time - 4.95) / .37);
       drawFlicker(ctx, time, 1 - blend);
-      ctx.globalAlpha = blend; drawPhrase(ctx, phraseSpacing, 536.1, time); ctx.globalAlpha = 1;
+      ctx.globalAlpha = blend; drawPhrase(ctx, phraseScale, 536.1, time); ctx.globalAlpha = 1;
     } else if (time >= 5.32 && time < 7.03) {
-      drawPhrase(ctx, phraseSpacing, 536.1, time);
+      drawPhrase(ctx, phraseScale, 536.1, time);
     } else if (time >= 7.03 && time < 8.5) {
       const progress = clamp((time - 7.03) / 1.39, 0, 1);
       ctx.globalAlpha = 1 - smooth((progress - .85) / .15);
-      drawPhrase(ctx, phraseSpacing * (1 - smooth(progress)), 536.1 + 12 * progress, time);
+      drawPhrase(ctx, phraseScale * (1 - smooth(progress)), 536.1 + 12 * progress, time);
     }
     ctx.restore();
   }
 
   function prepare() {
     if (!dots) dots = makeDots();
-    for (const character of new Set(TEXT)) if (character !== ' ') glyph(character, true);
   }
   window.SongDongTop = Object.freeze({ draw, prepare, duration: DURATION, width: WIDTH, height: HEIGHT, text: TEXT });
 }());
