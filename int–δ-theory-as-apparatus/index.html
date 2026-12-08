@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=901ab686724d"><meta charset="utf-8"><link rel="preload" as="image" type="image/webp" media="(prefers-reduced-motion: no-preference)" href="../assets/media/name-portraits-four.webp"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style data-opening-style>
+html.home-opening-pending::after,.home-opening-mask{position:fixed;inset:0;z-index:10050;pointer-events:none}
+html.home-opening-pending::after{content:"";background:url("../assets/media/surface-grain.png") 0 0 / 120px 120px repeat,url("../assets/media/pale-blue-wash.png") center / 100% 100% no-repeat var(--home-paper,#c8e1dd);background-blend-mode:soft-light,normal}
+.home-opening-mask{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){html.home-opening-pending::after,.home-opening-mask{display:none}}
+</style>
+<script data-opening-entry data-renderer="../assets/home-opening.js?v=fad50ff002fe">
+(() => {
+  const entry = document.currentScript;
+  const home = entry.hasAttribute('data-home');
+  const url = new URL(location.href);
+  const reason = url.searchParams.get('opening');
+  const byName = home && reason === 'name';
+  const traversal = history.state?.__openingHistoryTraversal;
+  if (byName || traversal) {
+    const state = {...history.state};
+    delete state.__openingHistoryTraversal;
+    if (byName) {
+      url.searchParams.delete('opening');
+      url.searchParams.delete('opening_rev');
+    }
+    history.replaceState(state, '', url);
+  }
+  const type = performance.getEntriesByType('navigation')[0]?.type
+    ?? ['navigate', 'reload', 'back_forward'][performance.navigation?.type];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (traversal || type === 'back_forward' || reduced.matches) return;
+  let play = type === 'reload' || byName || (home && reason === 'replay');
+  if (home && !url.hash) {
+    try {
+      const key = 'songdong:blue-opening:1';
+      play ||= !sessionStorage.getItem(key);
+      sessionStorage.setItem(key, '1');
+    } catch { play = true; }
+  }
+  if (!play) return;
+
+  function begin() {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', begin);
+    if (reduced.matches) return;
+    const root = document.documentElement;
+    const life = new AbortController();
+    const {signal} = life;
+    const stop = () => life.abort();
+    // Parsing and first-visit network requests overlap. Count the short
+    // fail-open interval from a usable document and bound the total wait.
+    const hardLimit = setTimeout(stop, 1600);
+    let parsedLimit = 0;
+    const afterParse = () => { parsedLimit = setTimeout(stop, 650); };
+    const ready = () => {
+      clearTimeout(hardLimit);
+      clearTimeout(parsedLimit);
+      document.removeEventListener('DOMContentLoaded', afterParse);
+      root.classList.remove('home-opening-pending');
+    };
+    signal.addEventListener('abort', () => { ready(); delete window.SongDongOpening; }, {once:true});
+    for (const event of ['pointerdown','touchstart','wheel','keydown','pagehide'])
+      window.addEventListener(event, stop, {capture:true, passive:true, signal});
+    document.addEventListener('navigationstart', stop, {signal});
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, {signal});
+    reduced.addEventListener('change', () => { if (reduced.matches) stop(); }, {signal});
+    root.classList.add('home-opening-pending');
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterParse, {once:true, signal});
+    else afterParse();
+    window.SongDongOpening = {signal, ready, stop};
+    const rendererURL = new URL(entry.dataset.renderer, document.baseURI);
+    // Fetch the original paper and grain alongside the renderer on cold visits.
+    for (const name of ['pale-blue-wash.png', 'surface-grain.png']) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = new URL('media/' + name, rendererURL).href;
+      document.head.append(preload);
+    }
+    const script = document.createElement('script');
+    script.fetchPriority = 'high';
+    script.src = rendererURL.href;
+    script.onerror = stop;
+    document.head.append(script);
+  }
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', begin);
+    addEventListener('pagehide', () => document.removeEventListener('visibilitychange', begin), {once:true});
+  } else begin();
+})();
+</script>
+<title>Theory as Apparatus — SongDong</title><meta name="description" content="Song Dong (Tuo Tuo) — Interaction, Inquiry, Computation, Architecture and other works.">
+<link rel="stylesheet" href="../assets/base.css?v=cb26f65f8eab"><link rel="stylesheet" href="../assets/original.css?v=5fc39a9640bd"><link rel="stylesheet" href="../assets/overrides.css?v=163f501dfc39">
+<style data-page-style>:root{--portfolio-font:Arial, Helvetica, sans-serif}[id="D0583356179"] .page-content {
+	padding-right: 0rem;
+	align-items: flex-start;
+}
+
+[id="D0583356179"] .page-layout {
+	max-width: 40%;
+}
+
+[id="D0583356179"].page {
+	justify-content: flex-start;
+	min-height: var(--viewport-height);
+}
+</style><link rel="stylesheet" href="../assets/custom.css?v=f8c726d5a29d"><link rel="stylesheet" href="../assets/ui-polish.css?v=4e7cdcf01f42"><link rel="stylesheet" href="../assets/title-particles.css?v=25cf15af3a61"><script defer src="../assets/serif-fonts.js?v=9dbe3107ab20"></script><script defer src="../assets/page-runtime.js?v=236982091f6d"></script><script defer src="../assets/site.js?v=c32bbee0cff0"></script><script defer src="../assets/nav-particles.js?v=08f029556b38"></script><script defer src="../assets/title-particles.js?v=2eb8dd25fe64"></script><script defer src="../assets/project-navigation.js?v=e376a298b140"></script><script defer src="../assets/contact.js?v=4a89a7eae44e"></script><script defer src="../assets/page-motion.js?v=4df67acdbab4"></script><link rel="stylesheet" href="../assets/serif.css?v=ff17603c62a2"><link rel="stylesheet" href="../assets/atelier.css?v=acef11e21cd1"><link rel="stylesheet" href="../assets/atelier-next.css?v=5fff00a7c745">
+<link rel="stylesheet" href="../assets/counter-motion.css?v=ded0cf827958"><script defer src="../assets/home-bands.js?v=568614ea2f9b"></script><script defer src="../assets/index-ink.js?v=67ab5da40e2a"></script><script defer src="../assets/atelier-next.js?v=a799d85d1249"></script><noscript><style>.reading-project main gallery-slideshow{display:block;aspect-ratio:auto;margin-bottom:28px!important}.reading-project main gallery-slideshow>media-item{display:block;height:auto;margin-bottom:16px}.reading-project main gallery-slideshow>media-item>img{height:auto}</style></noscript><link rel="canonical" href="https://bysongdong.com/int%E2%80%93%CE%B4-theory-as-apparatus/">
+<link rel="preload" href="../assets/fonts/Archivo-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/variable-type.css?v=e0e04cb01410"><script defer src="../assets/variable-type.js?v=cf09654f908b"></script><link rel="stylesheet" href="../assets/name-flip.css?v=43501970b1e4"><script defer src="../assets/name-flip.js?v=293953356fa8"></script></head>
+<body class="reading-project"><a class="skip-link" href="#main">Skip to content</a>
+<header class="mobile-header"><span class="index-identity"><a class="name-flip" href="../?opening=name&amp;opening_rev=07c8523443b8" aria-label="Song DONG"><span class="name-word">Song DONG</span></a><a data-personal-link class="tuotuo-about" href="../about/" aria-label="Tuo Tuo — About Me">(Tuo Tuo)</a></span><button data-menu aria-expanded="false" aria-controls="D0583356179" type="button">Index</button></header>
+<nav id="D0583356179" class="page site-nav" aria-label="Projects">
+<div class="index-wash" aria-hidden="true"><span class="index-wash-ink"></span></div><div class="page-layout"><div class="page-content"><bodycopy><h1 style="line-height: 1.7;"><span class="index-identity" style="--font-scale: 0.9;"><a class="name-flip" href="../?opening=name&amp;opening_rev=07c8523443b8" aria-label="Song DONG"><span class="name-word">Song DONG</span></a><a data-personal-link class="tuotuo-about" href="../about/" aria-label="Tuo Tuo — About Me">(Tuo Tuo)</a></span></h1><hr /><span style="--font-scale: 0.8;"><a data-personal-link class="nav-publications" href="../publications/">Publications</a></span>
+
+
+<span class="big-title"><u><sup><b>INTERACTION</b></sup></u></span><ul><li><a class="small-title project-link" href="../int%E2%80%93%CE%B1-receipt-of-seeing/" style="line-height:2"><span class="nav-title">Receipt of Seeing</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B2-someone-cooked-for-you/" style="line-height:2"><span class="nav-title">Someone Cooked for You</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B3-identity-receipt/" style="line-height:2"><span class="nav-title">Identity Receipt</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B4-theory-as-apparatus/" style="line-height:2"><span class="nav-title">Theory as Apparatus</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B5-a-small-window-into-dreams/" style="line-height:2"><span class="nav-title">A Small Window into Dreams</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B6-observer-and-intruder/" style="line-height:2"><span class="nav-title">Observer and Intruder</span></a></li><li><a class="small-title project-link" href="../int%E2%80%93%CE%B7-manipulate-the-lines/" style="line-height:2"><span class="nav-title">Manipulate the “Lines”</span></a></li></ul><br /><span class="big-title"><u><sup><b>INQUIRY</b></sup></u></span><ul><li><a class="small-title project-link" href="../inq%E2%80%93%CE%B1-scopeproof/" style="line-height:2"><span class="nav-title">Original Records and New Runs</span></a></li><li><a class="small-title project-link" href="../inq%E2%80%93%CE%B2-evidence-boundaries/" style="line-height:2"><span class="nav-title">When Evidence Labels Become Answer Keys</span></a></li><li><a class="small-title project-link" href="../inq%E2%80%93%CE%B3-sugar,-clockwork,-and-breath/" style="line-height:2"><span class="nav-title">Sugar, Clockwork, and Breath</span></a></li></ul><br /><span class="big-title"><u><sup><b>COMPUTATION</b></sup></u></span><ul><li><a class="small-title project-link" href="../com%E2%80%93%CE%B1-self-organization/" style="line-height:2"><span class="nav-title">Self-Organization</span></a></li><li><a class="small-title project-link" href="../com%E2%80%93%CE%B2-mending-cracks/" style="line-height:2"><span class="nav-title">Mending Cracks</span></a></li><li><a class="small-title project-link" href="../com%E2%80%93%CE%B3-material-possibilities/" style="line-height:2"><span class="nav-title">Material Possibilities</span></a></li></ul><br /><span class="big-title"><u><sup><b>ARCHITECTURE</b></sup></u></span><ul><li><a class="small-title project-link" href="../arc%E2%80%93%CE%B1-inappropriate-appropriation/" style="line-height:2"><span class="nav-title"><s>Inappropriate</s> Appropriation</span></a></li><li><a class="small-title project-link" href="../arc%E2%80%93-%CE%B2-long-living-spolia/" style="line-height:2"><span class="nav-title">Long Living Spolia</span></a></li></ul><br /><span class="big-title"><u><sup><b>OTHER</b></sup></u></span><ul><li><a class="small-title project-link" href="../oth%E2%80%93%CE%B1-drawing/" style="line-height:2"><span class="nav-title">Drawing</span></a></li><li><a class="small-title project-link" href="../oth%E2%80%93%CE%B2-hole-y-haven!/" style="line-height:2"><span class="nav-title">Hole-y Haven!</span></a></li><li><a class="small-title project-link" href="../oth%E2%80%93%CE%B3-drawing-2/" style="line-height:2"><span class="nav-title">Drawing II</span></a></li></ul><br />
+<span class="small-title" style="line-height: 1.2;"><ul></ul></span><h2 style="line-height: 1.7;"><br />
+</h2><h1><span class="personal-links"><a data-personal-link href="../contact/index.html">Email</a><a data-personal-link class="nav-about" href="../about/">About Me</a></span><span style="line-height: 1;"> <br />
+</span></h1><h1><span style="line-height: 1;"><media-item class="zoomable" hash="I2692364029107349555621185121801" scale="8.5%" style="--media-width:8.5%;--ratio:1.6176470588235294;" data-zoom><img src="../assets/media/I2692364029107349555621185121801.png" data-original="../assets/media/I2692364029107349555621185121801.png" width="330" height="204" alt="Rainbow flag — love is love" loading="eager" decoding="async"></media-item></span></h1>
+<small class="index-disclaimer"><strong>Disclaimer</strong><br>
+I do not collect or log data about your visit<br>
+All views expressed here are my own</small></bodycopy></div></div></nav>
+<main id="main"><article id="S1558279650" class="page project-page "><div class="page-layout"><div class="page-content"><bodycopy><div class="project-reader" data-project-reader hidden><a class="reader-title" href="#main">Theory as Apparatus</a><details class="reader-contents"><summary>On this page <span aria-hidden="true">＋</span></summary><ol><li><a href="#introduction-1">Introduction</a></li><li><a href="#concept-2">Concept</a></li><li><a href="#system-3">System</a></li><li><a href="#playable-paintings-4">Playable Paintings</a></li><li><a href="#final-prototype-5">Final Prototype</a></li><li><a href="#reflection-6">Reflection</a></li></ol></details><div class="reader-progress" aria-hidden="true"><span></span></div></div><div class="project-header">
+<h1 data-project-title>INT–δ: Theory as Apparatus</h1>
+<p class="project-meta">Instructor: Kang Zhang</p>
+<p class="project-tools"><i>Tools &amp; Technologies: RGBC color sensor, Arduino-based custom PCB, Node.js, OSC, Pure Data, servo motors, rotary encoders, slide potentiometers, real-time sound synthesis</i></p>
+</div>
+<span class="copy"><sup><i><u><span style="--font-scale: 1.2;" id="introduction-1" data-section role="heading" aria-level="2">Introduction</span></u></i></sup>
+<br />
+<i>Theory as Apparatus </i>is an interactive sound installation that draws on Wassily Kandinsky’s distinctions between Impression, Improvisation, and Composition to create a playable physical system.<br />
+A Kandinsky painting is cropped into a circular disc and placed on a rotating turntable. As the disc moves beneath an RGBC color sensor, its colors are continuously translated into sound. Rather than treating color and sound as a fixed one-to-one correspondence, the system organizes this translation through three interconnected stages—<i>Impression, Improvisation, and Composition</i>.<br />
+Through knobs, sliders, rotation, sensing, and listening, the user does not simply hear a painting. They physically operate the theory through which the painting becomes sound.<br />
+The original system converts the rotating painting into a continuous RGBC time series, processed through Node.js and OSC before entering a Pure Data synthesis system.<br />
+<br />
+</span><media-item class="project-before-film" disable-zoom="true" hash="L3163263083634770684101473529353" style="--media-width:100.0%;--ratio:1.5;"><img src="../assets/responsive/L3163263083634770684101473529353-1280.webp" srcset="../assets/responsive/L3163263083634770684101473529353-640.webp 640w, ../assets/responsive/L3163263083634770684101473529353-1280.webp 1280w, ../assets/responsive/L3163263083634770684101473529353-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="eager" fetchpriority="high" decoding="async" width="3840" height="2560" alt="A blue Kandinsky disc sits under the black sensing arm of a clear turntable. Knobs, sliders and colored lights line its right side."></media-item>
+<div class="project-film"><media-item browser-default="true" disable-zoom="true" hash="H3163262031838317089330259488265" scale="76.2%" style="--media-width:76.2%;--ratio:1.3333333333333333;" data-film="Cn7n92pkLoM"><div class="film-stage"><img class="film-poster" src="../assets/responsive/L3163263083634770684101473529353-1280.webp" srcset="../assets/responsive/L3163263083634770684101473529353-640.webp 640w, ../assets/responsive/L3163263083634770684101473529353-1280.webp 1280w, ../assets/responsive/L3163263083634770684101473529353-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" alt="" width="200" height="150"><button class="film-play" type="button" aria-label="Play film: Theory as Apparatus" hidden><span class="film-play-icon" aria-hidden="true">▷</span><span>Play film</span></button></div><a class="film-external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=Cn7n92pkLoM">Open on YouTube <span aria-hidden="true">↗</span></a></media-item></div>
+<span class="copy"><sup><i><u><span style="--font-scale: 1.2;" id="concept-2" data-section role="heading" aria-level="2">Concept</span></u></i></sup>
+<br />Kandinsky distinguished Impression, Improvisation, and Composition as different sources of artistic formation. This project interprets those categories through physical sound controls.<br />
+<br />
+They become physical rules that determine how the apparatus behaves.<br />
+<br />
+<i>Impression</i> allows sensed color to become audible.
+<br />
+<i>Improvisation</i> disturbs that material through randomness, interruption, and instability.<br />
+<i>Composition</i> gathers the disturbed sound into a more sustained musical structure.<br />
+<br />
+The project connects the layers so that later sound can develop from earlier material. This serial relationship is an interpretation made through the apparatus, rather than a sequence prescribed by Kandinsky. <br />
+<br />
+Instead of asking:<br />
+<b>“What musical note corresponds to blue?”</b><br />
+<br />
+the project asks:<br />
+<b>“What happens when a theory of artistic formation becomes something that can be touched, adjusted, and heard?”<br />
+<br />
+</b></span><media-item class="" disable-zoom="true" hash="R3163263530839187263042133356041" style="--media-width:100.0%;--ratio:1.7460484720758693;"><img src="../assets/responsive/R3163263530839187263042133356041-1280.webp" srcset="../assets/responsive/R3163263530839187263042133356041-640.webp 640w, ../assets/responsive/R3163263530839187263042133356041-1280.webp 1280w, ../assets/responsive/R3163263530839187263042133356041-1657.webp 1657w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" width="1657" height="949" alt="The turntable holds one painting disc. Nine other circular paintings are laid out beside it in a three-by-three grid."></media-item><br />
+<span class="copy"><sup><i><u><br />
+<span style="--font-scale: 1.2;" id="system-3" data-section role="heading" aria-level="2">System</span></u></i></sup>
+<br /><h3><i>Painting → Rotating Disc</i></h3>A Kandinsky image is cropped into a circular format and mounted on a rotating turntable.<br />
+Rotation transforms the painting from a static spatial composition into a temporal sequence: colors that once existed simultaneously now arrive one after another beneath the sensor. <br />
+<br />
+<b><i>Sensing</i></b><br />
+An RGBC sensor mounted on a servo-driven tonearm continuously reads red, green, blue, and clear-channel values from the rotating surface.<br />
+The radial position of the sensor determines which region of the painting is sampled, allowing different paths through the same image to generate different sonic material.     <br />
+<br />
+<i><b>Reading Controls</b></i><br />
+The original project documentation describes three rotary controls for reading the painting:<br />
+- rotation speed → controls the pace of color events<br />
+- scanning radius → selects which color ring is sensed<br />
+- sampling frequency → controls the resolution of the reading<br />
+These controls alter the conditions of perception before the sound itself is formed. <br />
+<br />
+<i><b>Formation Controls</b></i><br />
+Three sliders connect sensed color, variation, and organization:<br />
+- Impression → color becomes audible<br />
+- Improvisation → sound becomes unstable and fragmented<br />
+- Composition → fragments are gathered into harmonic structure<br />
+The layers use material from earlier layers. Later software revisions explore how an operator can select recent sound material and let it recur for a limited time. These revised rules are distinct from the earlier control mapping shown in the project documentation. <br />
+<br />
+<i><b>From Painting to Sound</b></i><br />
+The system follows a continuous chain:<br />
+<br />
+<b>Painting → Rotation → RGBC sensing → Node.js processing → OSC → Pure Data → Sound<br />
+</b><br />
+Rather than generating a finished musical interpretation automatically, the apparatus leaves the translation process open to physical manipulation.<br />
+The user changes how the painting is read, how its color data is disturbed, and how those disturbances are eventually organized into sound.
+<br />
+<b></b></span><gallery-slideshow autoplay-delay="2"><media-item class="" disable-zoom="true" hash="J3163267132510627422610957725193" limit-by="width" rotation="0" scale="100" style="--media-width:100.0%;--ratio:1.881831610044313;"><img src="../assets/responsive/J3163267132510627422610957725193-1280.webp" srcset="../assets/responsive/J3163267132510627422610957725193-640.webp 640w, ../assets/responsive/J3163267132510627422610957725193-1280.webp 1280w, ../assets/responsive/J3163267132510627422610957725193-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" width="2548" height="1354" alt="Six columns trace color readings from the disc and controller through Node.js and OSC to Pure Data and the speaker output."></media-item><media-item class="zoomable" hash="P3163267132731988351495472344585" limit-by="width" rotation="0" scale="100" style="--media-width:100.0%;--ratio:2.685064935064935;" data-zoom><img src="../assets/responsive/P3163267132731988351495472344585-1280.webp" srcset="../assets/responsive/P3163267132731988351495472344585-640.webp 640w, ../assets/responsive/P3163267132731988351495472344585-1280.webp 1280w, ../assets/responsive/P3163267132731988351495472344585-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/P3163267132731988351495472344585.jpg" width="2481" height="924" alt="A five-step diagram follows a painting through circular cropping, rotation and radial sensing to four color-channel traces."></media-item><media-item class="zoomable" hash="C3163267132750435095569181896201" limit-by="width" rotation="0" scale="100" style="--media-width:100.0%;--ratio:1.8570359281437125;" data-zoom><img src="../assets/responsive/C3163267132750435095569181896201-1280.webp" srcset="../assets/responsive/C3163267132750435095569181896201-640.webp 640w, ../assets/responsive/C3163267132750435095569181896201-1280.webp 1280w, ../assets/responsive/C3163267132750435095569181896201-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/C3163267132750435095569181896201.jpg" width="2481" height="1336" alt="Three sound layers build on one another, from color data as raw sound to improvised interruptions and composed harmonic patterns."></media-item></gallery-slideshow><br />
+
+
+<span class="copy"><sup><i><u><span style="--font-scale: 1.2;" id="playable-paintings-4" data-section role="heading" aria-level="2">Playable Paintings</span></u></i></sup>
+<br />
+Each Kandinsky disc becomes a different playable sound source.<br />
+<br />
+In the original control mapping, the same painting can generate different outcomes depending on:<br />
+- rotation speed<br />
+- sensor position<br />
+- sampling frequency<br />
+- Impression level<br />
+- Improvisation level<br />
+- Composition level<br />
+<br />
+The painting therefore no longer functions only as an image to be viewed.<br />
+<br />
+<b>It becomes material that can be read repeatedly through movement, sensing, and listening.</b><br />
+ </span><gallery-slideshow><media-item class="zoomable" hash="L3163267842581147051912728079881" limit-by="width" rotation="0" scale="100" style="--media-width:100.0%;--ratio:1.9770642201834863;" data-zoom><img src="../assets/responsive/L3163267842581147051912728079881-1280.webp" srcset="../assets/responsive/L3163267842581147051912728079881-640.webp 640w, ../assets/responsive/L3163267842581147051912728079881-1280.webp 1280w, ../assets/responsive/L3163267842581147051912728079881-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/L3163267842581147051912728079881.jpg" width="2586" height="1308" alt="Close-ups show the sensing head, fingers adjusting a knob and a slider, and the exposed electronics between the clear plates."></media-item><media-item class="zoomable" hash="D3163267842599593795986437631497" limit-by="width" rotation="0" scale="100" style="--media-width:100.0%;--ratio:1.9180201082753288;" data-zoom><img src="../assets/responsive/D3163267842599593795986437631497-1280.webp" srcset="../assets/responsive/D3163267842599593795986437631497-640.webp 640w, ../assets/responsive/D3163267842599593795986437631497-1280.webp 1280w, ../assets/responsive/D3163267842599593795986437631497-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/D3163267842599593795986437631497.jpg" width="2480" height="1293" alt="Hands position a printed painting disc over the turntable. Two smaller views show adjustments to the adjacent controls."></media-item></gallery-slideshow>
+
+<span class="copy"><sup><i><u><span style="--font-scale: 1.2;" id="final-prototype-5" data-section role="heading" aria-level="2"><br />
+Final Prototype</span></u></i></sup>
+<br />The final prototype combines a servo-driven turntable, movable sensing arm, custom electronics, three rotary controls, and three physical sliders into a single tabletop apparatus.<br />
+<br />
+The physical interface resembles familiar instruments such as a record player, mixer, or synthesizer. But these familiar forms gradually reveal a different logic: the controls do not simply manipulate independent sound parameters.<br />
+<br />
+Instead, they expose a sequence of dependencies.<br />
+<br />
+The dependent layers offer a way to explore how sensed material changes as it is varied and organized through sound. <br />
+<br />
+The apparatus turns theory from something interpreted intellectually into something encountered physically.</span><media-item class="zoomable" hash="Y3163264015435154079392054308361" style="--media-width:100.0%;--ratio:1.3281584582441113;" data-zoom><img src="../assets/responsive/Y3163264015435154079392054308361-1280.webp" srcset="../assets/responsive/Y3163264015435154079392054308361-640.webp 640w, ../assets/responsive/Y3163264015435154079392054308361-1280.webp 1280w, ../assets/responsive/Y3163264015435154079392054308361-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/Y3163264015435154079392054308361.jpg" width="2481" height="1868" alt="Three spectrograms and their waveforms compare passages dominated by Improvisation, Composition and Impression."></media-item><br />
+<media-item class="zoomable" hash="D3163264015453600823465763859977" style="--media-width:100.0%;--ratio:2.4598612487611495;" data-zoom><img src="../assets/responsive/D3163264015453600823465763859977-1280.webp" srcset="../assets/responsive/D3163264015453600823465763859977-640.webp 640w, ../assets/responsive/D3163264015453600823465763859977-1280.webp 1280w, ../assets/responsive/D3163264015453600823465763859977-1920.webp 1920w" sizes="(max-width:800px) calc(100vw - 40px), calc(60vw - 40px)" loading="lazy" decoding="async" data-original="../assets/media/D3163264015453600823465763859977.jpg" width="2482" height="1009" alt="Four overhead views and a radial diagram show how the servo swings the color sensor to a chosen radius on the disc."></media-item><br />
+
+
+<span class="copy"><sup><i><u><span style="--font-scale: 1.2;" id="reflection-6" data-section role="heading" aria-level="2">Reflection</span></u></i></sup>
+<br /><ul><li>Transforms art theory from a reference into an operating system</li><li>Moves color-to-sound translation beyond fixed one-to-one mapping</li><li>Makes dependency itself a material of interaction</li><li>Turns a static painting into a temporal and performable object</li><li>Offers a physical way to explore relationships between sensed material, variation, and sound organization</li><li>Explores how interpretation can become something the body can test, hear, and revise</li></ul></span><nav class="project-neighbors" aria-label="Continue exploring"><a href="../int%E2%80%93%CE%B3-identity-receipt/index.html"><span class="neighbor-label">Previous project <span aria-hidden="true">↖</span></span><span class="neighbor-name">Identity Receipt</span></a><a href="../int%E2%80%93%CE%B5-a-small-window-into-dreams/index.html"><span class="neighbor-label">Next project <span aria-hidden="true">↗</span></span><span class="neighbor-name">A Small Window into Dreams</span></a></nav></bodycopy></div></div></article></main>
+</body></html>
