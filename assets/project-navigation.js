@@ -382,9 +382,12 @@
       document.body.className=parsed.body.className;
       outgoing.replaceWith(main);
       document.title=parsed.title;
-      for(const selector of ['meta[name="description"]','link[rel="canonical"]']) {
-        const source=parsed.querySelector(selector), target=document.querySelector(selector);
-        if(source && target) target.setAttribute(source.tagName==='META'?'content':'href',source.getAttribute(source.tagName==='META'?'content':'href'));
+      for(const selector of ['meta[name="description"]','meta[name="robots"]','link[rel="canonical"]']) {
+        const source=parsed.head.querySelector(selector), target=document.head.querySelector(selector);
+        if(!source) { target?.remove(); continue; }
+        if(!target) { document.head.append(document.importNode(source,true)); continue; }
+        const attr=source.tagName==='META'?'content':'href';
+        target.setAttribute(attr,source.getAttribute(attr));
       }
       if(!pop) {
         const state={__songdongProject:{url:url.href,scrollY:restoreY??0}};
